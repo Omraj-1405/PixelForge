@@ -1,4 +1,10 @@
-// Phase 2 entries link to the six page tools. Later entries stay non-interactive.
+// Only link tools with a working screen.
+export function toolPath(tool) {
+  if (tool.phase === 2) return '/organise/' + tool.icon
+  if (tool.phase === 3) return '/convert/' + tool.icon
+  return null
+}
+
 export const categories = ['Organise', 'Edit', 'Convert', 'Security']
 
 export const tools = [
@@ -18,7 +24,7 @@ export const tools = [
   ['Edit', 'Headers & Footers', 'Add text above or below the page', 'margin', 'blue', 4, 'header footer'],
   ['Security', 'Watermark Remover', 'Remove separate marks in your files', 'erase', 'mint', 5, 'delete watermark objects'],
   ['Convert', 'Compress PDF', 'Reduce file size and compare', 'compress', 'rose', 3, 'size optimise shrink optimize'],
-  ['Convert', 'PDF to JPG/PNG', 'Save pages as images', 'image', 'blue', 3, 'jpeg photo picture export'],
+  ['Convert', 'PDF to JPG/PNG', 'Export pages as images in a ZIP', 'image', 'blue', 3, 'jpeg photo picture export zip'],
   ['Convert', 'Images to PDF', 'Turn pictures into a PDF', 'photo', 'gold', 3, 'jpeg jpg png photos'],
   ['Convert', 'Text Extract', 'Copy selectable text from a PDF', 'text', 'violet', 3, 'txt extract text'],
   ['Convert', 'OCR', 'Make scanned pages searchable', 'ocr', 'cyan', 6, 'recognition scan'],
