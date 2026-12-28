@@ -1,10 +1,12 @@
 # PixelForge
 
-**Phase 2 · PDF viewer and page tools**
+**Phase 3 · Convert and compress**
 
-PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents and fflate bundles split files. Processing runs on your device. The app only remembers theme preferences.
+PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads and qpdf optimises PDFs in a local Web Worker. Processing runs on your device. The app only remembers theme preferences.
 
 ## Start from GitHub
+
+Select the `phase-3-convert` branch to try Phase 3. The default `main` branch has the earlier release until these changes are merged.
 
 Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or later in the 24.x series with npm.
 
@@ -17,10 +19,10 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs
+node serve.mjs 4175
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4173/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4175/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
 
@@ -35,10 +37,10 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs
+node serve.mjs 4175
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4173/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4174` and visit [port 4174](http://127.0.0.1:4174/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4175/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4176` and visit [port 4176](http://127.0.0.1:4176/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -54,7 +56,24 @@ npm run dev
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-2.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-3.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try the four Convert tools
+
+Select **Convert** on the home page. Each tool has **Try a sample**. You can also drop a PDF on the home page and use the viewer shortcuts. For JPG and PNG input, open **Images to PDF** first.
+
+| Tool | Try this | What to check |
+| --- | --- | --- |
+| PDF to JPG/PNG | Select PNG, enter `2, 1` and choose **Preview result**. Try JPG with the quality slider too. | The first preview shows source page 2. Switch pages and save the current image or download the ZIP. File names retain the original page numbers. Some ZIP viewers sort by file name. |
+| Images to PDF | Add two different JPG or PNG pictures. Move the second one earlier with the handle or arrow button. Select A4, Letter or Original. | Check both pages of the result. Auto chooses the orientation per picture. Original uses 96 pixels per inch. Pictures fit without cropping or stretching. |
+| Text Extract | Enter a page range and choose a blank line or page break. Select **Preview result**. | Compare the text, then copy it or download the UTF-8 TXT. The tool reports pages without selectable text. |
+| Compress PDF | Try a PDF with large photographs. Choose Low, Medium or High and **Compress and compare**. | Check both byte counts, the saving and the preview. **Back to options** lets you compare another setting using the same source. If the file would grow or stay the same size you can download the unchanged original. |
+
+Low repacks the file without reducing image quality. Medium and High also let qpdf recompress suitable images at JPEG quality 82 and 52 respectively. A text-only PDF may have the same size at every level. High can blur fine detail. Always keep signed originals. Rewriting a PDF can invalidate a digital signature.
+
+Text extraction follows the PDF's internal reading order, which can differ from what you see in columns and tables. Scans, outlines and fonts without a usable text mapping need OCR or manual review. OCR is planned for Phase 6.
+
+Image exports use a white page background. Resolution determines the pixel dimensions. Very large pages may exceed the browser's canvas or memory capacity. Select fewer pages or a lower resolution. ZIP64 archives are unsupported. Use multiple smaller batches for archives approaching 4 GiB or 65,535 entries. Standard static JPG and PNG are supported. Images with EXIF metadata may be re-encoded to preserve camera orientation. Avoid animated PNGs and unusual colour profiles.
 
 ## Check the page tools
 
@@ -79,8 +98,8 @@ The automated tests use temporary pages with individual letters, widths and rota
 - Removing or extracting pages is **not secure redaction**. Linked objects or other hidden content may remain. Never rely on these tools to remove secrets.
 - The app rejects encrypted inputs that require a password. Some protected files can open in the viewer but fail when copied. Choose a legitimately unlocked source.
 - Files are read locally. The reader can load large PDFs in sections. The writer needs enough memory for source files, output files and any ZIP. A very large job can exhaust the browser before an error can appear. Try smaller batches. No page quota or upload service is used.
-- Thumbnails appear near the visible area. Output is generated in a dedicated worker. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
-- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Only the six Organise tools have active links. Later phases are listed for planning.
+- Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
+- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Six Organise tools and four Convert tools have active links. Later phases are listed for planning.
 
 ## Folder guide
 
@@ -97,6 +116,10 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `src/lib/organise.js` | Resolves page ranges and builds the output instructions |
 | `src/lib/runJob.js`, `src/workers/organise.worker.js` | Run PDF writing in a cancellable browser worker |
 | `src/lib/writePdf.js` | Copies original PDF objects and assembles split ZIP files |
+| `src/convert/Convert.jsx`, `Settings.jsx`, `Output.jsx` | File loading, options, result previews, size comparison and downloads |
+| `src/convert/helpers.js`, `jobs.js` | Image checks, page geometry, local rendering and text reconstruction |
+| `src/convert/convert.worker.js`, `compress.js`, `write.js` | Cancellable PDF writing, qpdf WebAssembly and ZIP generation |
+| `src/convert/convert.css` | Conversion layouts and mobile styles |
 | `src/organise.css` | Responsive layout for the six page tools |
 | `src/lib/theme.js` | Default colours, contrast and saved preferences |
 | `src/index.css`, `src/reader.css` | Tailwind, glass surfaces, mobile layout and motion |
@@ -117,8 +140,8 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | Phase | Scope |
 | --- | --- |
 | 1 · Included | Responsive home page, glass transitions, four themes, search, file checks and the PDF viewer |
-| 2 · Current | Merge with drag-to-reorder, split by pages or ranges, rotate, extract, remove and reorder pages with real thumbnails |
-| 3 · Convert | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
+| 2 · Included | Merge with drag-to-reorder, split by pages or ranges, rotate, extract, remove and reorder pages with real thumbnails |
+| 3 · Current | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
 | 4 · Edit | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
 | 5 · Security | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
 | 6 · Special tools | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |

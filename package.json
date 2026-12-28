@@ -1,7 +1,7 @@
 {
   "name": "pixelforge",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "engines": {
     "node": ">=24.13.0"
@@ -11,11 +11,12 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "start": "node serve.mjs",
-    "test": "node --test tests/home.test.mjs tests/organise.test.mjs",
+    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs",
     "verify": "node tests/collect-notices.mjs && npm test && npm run build",
     "bundle": "npm run verify && node scripts/package.mjs"
   },
   "dependencies": {
+    "@arshad-shah/qpdf-wasm": "0.1.0",
     "@fontsource-variable/inter": "5.2.8",
     "fflate": "0.8.2",
     "framer-motion": "12.43.0",
@@ -30,5 +31,5 @@
     "tailwindcss": "4.3.5",
     "vite": "8.4.6"
   },
-  "description": "PixelForge · PDF viewer and page tools"
+  "description": "PixelForge · PDF viewer, page tools, conversion and compression"
 }

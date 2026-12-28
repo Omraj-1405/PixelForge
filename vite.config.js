@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [tailwindcss()],
+  worker: { format: 'es' },
   build: {
     target: 'esnext',
     chunkSizeWarningLimit: 720,

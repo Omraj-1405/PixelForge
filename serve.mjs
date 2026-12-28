@@ -11,7 +11,7 @@ const address = 'http://' + host + ':' + port
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
+  '.wasm': 'application/wasm', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
 }
 
 const server = http.createServer(async (req, res) => {
@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
       'Referrer-Policy': 'no-referrer',
       'Cache-Control': 'no-cache',
       'Content-Security-Policy': [
-        "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+        "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:", "worker-src 'self' blob:", "font-src 'self' data: blob:",
         "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"
       ].join('; ')
