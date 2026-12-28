@@ -1,0 +1,52 @@
+// A tiny local file server for the included build. No install or upload route.
+import http from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const base = fileURLToPath(new URL('./dist/', import.meta.url))
+const port = Number(process.argv[2] || 4173)
+const host = '127.0.0.1'
+const address = 'http://' + host + ':' + port
+const mime = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
+  '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.headers.host !== host + ':' + port) return res.writeHead(403).end()
+  if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end()
+  try {
+    const name = new URL(req.url, address).pathname.slice(1) || 'index.html'
+    if (!/^(assets\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
+      return res.writeHead(404).end()
+    }
+    const file = await readFile(join(base, name))
+    res.writeHead(200, {
+      'Content-Type': mime[extname(name)],
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Cache-Control': 'no-cache',
+      'Content-Security-Policy': [
+        "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:", "worker-src 'self' blob:", "font-src 'self' data: blob:",
+        "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"
+      ].join('; ')
+    })
+    res.end(req.method === 'GET' ? file : undefined)
+  } catch {
+    res.writeHead(404).end('Missing build file. Try npm ci and npm run build.')
+  }
+})
+
+server.on('error', error => {
+  console.error(error.code === 'EADDRINUSE'
+    ? 'Port in use. Try node serve.mjs ' + (port + 1) : error.message)
+  process.exitCode = 1
+})
+server.listen(port, host, async () => {
+  const response = await fetch(address)
+  console.log('PixelForge at ' + address + '/ (HTTP ' + response.status + '). Stop with Ctrl+C.')
+  await response.text()
+})
