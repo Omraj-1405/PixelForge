@@ -1,0 +1,107 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import Header from './components/Header'
+import Home from './pages/Home'
+import Preview from './pages/Preview'
+import Organise from './pages/Organise'
+import { tools } from './data/tools'
+import { readTheme, saveTheme, themeValues } from './lib/theme'
+
+export default function App() {
+  const [documentInfo, setDocument] = useState(null)
+  const [query, setQuery] = useState('')
+  const [category, select] = useState('All tools')
+  const [page, setPage] = useState(1)
+  const [zoom, setZoom] = useState(100)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const main = useRef(null)
+  const lastPage = useRef(location.pathname)
+  const reduced = useReducedMotion()
+  const [theme, setTheme] = useState(readTheme)
+  const [saved, setSaved] = useState(true)
+  const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  const { appearance, style } = themeValues(theme, systemDark)
+
+  useEffect(() => {
+    const scheme = matchMedia('(prefers-color-scheme: dark)')
+    const update = () => setSystemDark(scheme.matches)
+    scheme.addEventListener('change', update)
+    return () => scheme.removeEventListener('change', update)
+  }, [])
+
+  useLayoutEffect(() => {
+    document.documentElement.style.colorScheme = appearance
+    setSaved(saveTheme(theme))
+  }, [appearance, theme])
+
+  // Prevent an accidental drop outside the target from opening a PDF over the app.
+  useEffect(() => {
+    const prevent = event => { if (event.dataTransfer?.types.includes('Files')) event.preventDefault() }
+    window.addEventListener('dragover', prevent)
+    window.addEventListener('drop', prevent)
+    return () => {
+      window.removeEventListener('dragover', prevent)
+      window.removeEventListener('drop', prevent)
+    }
+  }, [])
+
+  // Switch routes without putting file contents or names into the address.
+  useLayoutEffect(() => {
+    const tool = tools.find(t => t.phase === 2 && location.pathname === '/organise/' + t.icon)
+    document.title = tool ? tool.name + ' — PixelForge' :
+      location.pathname === '/preview' ? 'PDF preview — PixelForge' : 'PixelForge — PDF workspace'
+    if (lastPage.current !== location.pathname) {
+      window.scrollTo(0, 0)
+      main.current.focus({ preventScroll: true })
+    }
+    lastPage.current = location.pathname
+  }, [location.pathname])
+
+  useEffect(() => () => {
+    documentInfo?.close().catch(() => {})
+  }, [documentInfo])
+
+  function replaceDocument(info) {
+    setDocument(info)
+    setPage(1)
+    setZoom(100)
+    if (info) navigate('/preview')
+    else navigate('/', { replace: true })
+  }
+
+  return (
+    <div id="home" data-appearance={appearance} data-custom={theme.mode === 'Custom'} style={style}>
+      <div className="sky" aria-hidden="true"><div className="aurora"/></div>
+      <a className="skip" href="#main" onClick={event => {
+        event.preventDefault()
+        main.current.focus()
+        main.current.scrollIntoView({ block: 'start' })
+      }}>Skip to PDF workspace</a>
+      <Header theme={theme} setTheme={setTheme} saved={saved}/>
+      <main className="page mx-auto" tabIndex="-1" ref={main} id="main">
+        <motion.div key={location.pathname}
+          initial={reduced ? false : { opacity: 0.4, y: 9, filter: 'blur(5px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: reduced ? 0 : 0.24, ease: 'easeOut' }}>
+          <Routes>
+            <Route path="/" element={
+              <Home preview={documentInfo} replaceDocument={replaceDocument}
+                filters={{ query, setQuery, category, select }}/>
+            }/>
+            <Route path="/preview" element={documentInfo ?
+              <Preview info={documentInfo} page={page} setPage={setPage}
+                zoom={zoom} setZoom={setZoom} remove={() => replaceDocument(null)}/>
+              : <Navigate to="/" replace/>}/>
+            {tools.filter(tool => tool.phase === 2).map(tool =>
+              <Route key={tool.icon} path={'/organise/' + tool.icon}
+                element={<Organise tool={tool} initial={documentInfo}/>}/>
+            )}
+            <Route path="*" element={<Navigate to="/" replace/>}/>
+          </Routes>
+        </motion.div>
+      </main>
+    </div>
+  )
+}
