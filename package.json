@@ -1,7 +1,7 @@
 {
   "name": "pixelforge",
   "private": true,
-  "version": "4.0.0",
+  "version": "5.0.0",
   "type": "module",
   "engines": {
     "node": ">=24.13.0"
@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "start": "node serve.mjs",
-    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs",
+    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs tests/security.test.mjs",
     "verify": "node tests/collect-notices.mjs && npm test && npm run build",
     "bundle": "npm run verify && node scripts/package.mjs"
   },
@@ -32,5 +32,5 @@
     "tailwindcss": "4.3.5",
     "vite": "8.4.6"
   },
-  "description": "PixelForge · PDF viewer, editor, organisation and conversion"
+  "description": "PixelForge · Local PDF editing, organisation, conversion and security"
 }

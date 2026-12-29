@@ -1,12 +1,12 @@
 # PixelForge
 
-**Phase 4 · Current PDFs**
+**Phase 5 · PDF security and privacy**
 
 PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads and qpdf optimises PDFs in a local Web Worker. Processing runs on your device. The app only remembers theme preferences.
 
 ## Start from GitHub
 
-Select the `phase-4-editor` branch to try Phase 4. The default `main` branch has the earlier release until these changes are merged.
+Select the `phase-5-security` branch to try Phase 5. The default `main` branch has the earlier release until these changes are merged.
 
 Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or newer with npm.
 
@@ -19,10 +19,10 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs 4177
+node serve.mjs 4179
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4177/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4179/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
 
@@ -37,10 +37,10 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs 4177
+node serve.mjs 4179
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4177/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4178` and visit [port 4178](http://127.0.0.1:4178/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4179/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4180` and visit [port 4180](http://127.0.0.1:4180/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -56,7 +56,31 @@ npm run dev
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-4.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-5.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try the five Security tools
+
+Choose **Security** on the home page, then select a card. Drop a PDF into the tool or press **Try a sample**. The viewer also links to the four tools that take an open document. If you choose a locked PDF from Home, select **Unlock PDF** to continue with the same file. Each operation creates a separate result. Review it, download it and keep your original.
+
+| Tool | How to test it | What to check |
+| --- | --- | --- |
+| Add Password | Open the sample, type and repeat a practice passphrase, then choose **Protect PDF**. | Different entries disable the button. Save the result, close the preview, then open that saved PDF again. It should require the password. |
+| Unlock | Try the locked sample with an incorrect password first. Enter `coast` for the supplied sample and choose **Unlock PDF**. | A wrong entry gives no download. The successful copy opens without a password. Anyone who receives it can read it. |
+| Redact PDF | Drag a rectangle over the whole word “Coastal” on page 1. On page 2 use **Add area with sliders**. Try Undo and Redo. Check the areas, confirm and choose **Preview redactions**. | Inspect both pages at high zoom. The selected content should be black and the entire output image-only. Reopening with Text Extract should give no selectable text. |
+| Metadata | Edit Title and Author and choose **Preview changes**. Inspect **Saved properties**. Go back, select **Clear all**, preview, download and reopen. | All six document properties should be empty in the cleared copy. Its name is `document.pdf`. |
+| Watermark Remover | Use the sample created by the app. Select the second mark and confirm the document is yours. Choose **Preview removal**. | Page 2 loses its mark and page 1 keeps it. The tool does not change ordinary page content when no supported mark is found. |
+
+### Security boundaries and privacy
+
+- **Password protection** uses qpdf in a local worker with AES-256 and a separate randomly generated owner password. The user enters the opening password. PixelForge does not save either password to storage, logs or the URL. The encrypted result must reopen with the supplied password in PDF.js before a download appears. A browser password manager may offer its own save prompt. Keep strong passwords separately. There is no password recovery service.
+- **Unlock** requires a file that needs an opening password and a password accepted by qpdf. No guessing or alternate encoding retries are performed. Plain PDFs and files with only permission restrictions are rejected. The form rejects control characters and entries over 127 UTF-8 bytes to avoid silent truncation. Some older formats and unusual encodings may be incompatible.
+- **Redaction** starts a fresh PDF from the displayed pages. The writer receives only the rendered pixels, page sizes and your selected areas. It replaces selected pixels with solid black before lossless encoding, then checks the black pixels by reading the newly written image streams. The result has a neutral file name and contains no source text objects, attachments, form fields or original PDF history. It also loses text selection, accessibility tags, interactivity and vector sharpness. Visible annotations and field appearances can become part of the image. File size may increase.
+- **Review the entire output visually.** Include all occurrences, margins and reflections. Nothing finds sensitive details automatically. Other visible text remains readable, including through OCR. Keep an extra margin around each selection. Choose Pan for scrolling on touch screens. An image-only copy can still contain private details outside selected areas. For very large pages try 96 dpi. A failed render or verification stops the download.
+- **Metadata** writes a new document Info dictionary from the six displayed fields and drops the catalog XMP packet and other Info fields, including dates and custom properties. Clear all removes both sets of document-level properties. The tool reads them back to check. This cannot anonymise the document. Page text, author names in comments, attachments, embedded images, identifiers and other objects can still reveal information.
+- **Watermark Remover** is for your own PDFs. It recognises separate Watermark annotations and a conservative subset of whole-page content streams individually tagged as Watermark artifacts, including the text and image marks created by the editor. It skips untagged graphics, complex or mixed streams, stamps, backgrounds and pixels in scans. A preview lets you inspect the result. It is not a redaction tool.
+- Rewriting PDFs can invalidate digital signatures. Keep original signed documents. Use a current browser. The prebuilt server binds to this computer and has no file upload API. Opening a file creates a temporary in-memory working copy. The application does not remove originals or downloads from your device.
+
+Useful technical references include the [qpdf command line guide](https://qpdf.readthedocs.io/en/stable/cli.html) and the [ICO guide to hidden personal information](https://ico.org.uk/media2/pbwchh24/disclosing-documents-to-the-public-securely-all-1-0-0.pdf).
 
 ## Try the editor
 
@@ -74,10 +98,10 @@ On small screens, scroll below the page for the options and use **View page** to
 ### What the editor can safely change
 
 - **Text** uses standard PDF fonts with Western European characters. An unsupported character triggers a message. Very large additions shrink to fit. **Change text** only offers standalone lines in plain ASCII, with a recognised standard Type 1 font, WinAnsi encoding, simple positioning and enough width. Embedded fonts, complex layouts and image-only pages often have no matches. Scans need OCR in a later phase.
-- Keep a copy of every original. Text changes may leave data in unused PDF objects. **Never use replacement, highlights or overlays to hide private information.** Secure redaction is a separate phase.
+- Keep a copy of every original. Text changes may leave data in unused PDF objects. **Never use replacement, highlights or overlays to hide private information.** For sensitive details, use **Security → Redact PDF** and inspect the result.
 - **Forms** supports standard writable text, checkbox, radio and single-choice fields. Password fields, rich text, file pickers, locked fields and multi-select lists are skipped. XFA documents cannot be rewritten here. Special formatting, calculations, custom fonts and scripts may behave differently in a reader. Review every field.
 - Drawn or uploaded signatures are visible marks without identity verification. Rewriting a signed PDF can invalidate existing digital signatures. This app does not create a digital certificate.
-- The editor keeps a change list in memory until you leave. Most visual changes become page content in the downloaded PDF. Notes remain comments and supported form fields remain editable. Added watermarks have separate marked streams. Removing existing watermark objects belongs to Phase 5.
+- The editor keeps a change list in memory until you leave. Most visual changes become page content in the downloaded PDF. Notes remain comments and supported form fields remain editable. Added watermarks have separate marked streams. Use **Security → Watermark Remover** on an exported copy to select separate marks.
 - PDF writing and text inspection run in a browser worker. The first refresh of applied form fields or original text may take a moment on large files. The final preview opens the actual generated bytes. No server receives documents, images, signatures or form values.
 
 ## Try the four Convert tools
@@ -112,16 +136,16 @@ Use a three-page PDF with clearly different pages. Keep an untouched copy. For e
 
 Also try invalid ranges such as `0`, `3-1` and `1-2, 2`, a broken file and a locked PDF. Check that you can cancel a large operation, use Tab and Enter to reach controls, change the theme, resize the browser and open an original in the viewer. In the browser’s Network panel, filter for POST or PUT requests while opening and saving your own document. There should be none.
 
-The automated tests use temporary pages with individual letters, widths and rotation. They reopen the exported bytes with PDF.js and compare the text and page order. They also compare ZIP entries with the generated PDFs. These checks are separate from a live browser test. The password-error unit test simulates an error. The malformed-file test may print a PDF.js warning about indexing all PDF objects.
+The automated tests use temporary pages with individual letters, widths and rotation. They reopen the exported bytes with PDF.js and compare the text and page order. They also compare ZIP entries with the generated PDFs. These checks are separate from a live browser test. The viewer test simulates a password error. Security tests also exercise encrypted documents with qpdf and PDF.js. The malformed-file test may print a PDF.js warning about indexing all PDF objects.
 
 ## Limits and privacy
 
 - Page tools copy PDF page objects into new documents. They do not stamp branding or rasterise the pages. The original files are left alone. Review the output, especially with unusual fonts, links, forms, signatures, tags, bookmarks, layers or attachments. Document-level features can disappear, fail to copy or lose validity.
 - Removing or extracting pages is **not secure redaction**. Linked objects or other hidden content may remain. Never rely on these tools to remove secrets.
-- The app rejects encrypted inputs that require a password. Some protected files can open in the viewer but fail when copied. Choose a legitimately unlocked source.
+- Use **Unlock** with the correct password before editing a PDF that requires one. Some permission-protected files are unsupported.
 - Files are read locally. The reader can load large PDFs in sections. The writer needs enough memory for source files, output files and any ZIP. A very large job can exhaust the browser before an error can appear. Try smaller batches. No page quota or upload service is used.
 - Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
-- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Six Organise, six Edit and four Convert tools have active links. Later phases are listed for planning.
+- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Six Organise, six Edit, four Convert and five Security tools have active links. Later phases are listed for planning.
 
 ## Folder guide
 
@@ -146,6 +170,10 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `src/edit/Paper.jsx`, `layout.js`, `editor.css` | Page overlay, pointer input, positions, font metrics, undo/redo and responsive styling |
 | `src/edit/job.js`, `edit.worker.js`, `pdf.js` | Worker lifecycle, generated practice form and PDF export |
 | `src/edit/forms.js`, `replace.js` | Supported form fields and narrow original text replacement |
+| `src/security/Security.jsx`, `Controls.jsx`, `security.css` | Open files, choose options, check results and download |
+| `src/security/Redactor.jsx`, `settings.js` | Pointer and keyboard selections, area history, input checks and labels |
+| `src/security/client.js`, `security.worker.js` | One-page-at-a-time local rendering, worker tasks, progress and cancellation |
+| `src/security/password.js`, `document.js`, `redaction.js` | qpdf password checks, metadata, separate watermark objects and masked RGB page export |
 | `src/organise.css` | Responsive layout for the six page tools |
 | `src/lib/theme.js` | Default colours, contrast and saved preferences |
 | `src/index.css`, `src/reader.css` | Tailwind, glass surfaces, mobile layout and motion |
@@ -168,8 +196,8 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | 1 · Included | Responsive home page, glass transitions, four themes, search, file checks and the PDF viewer |
 | 2 · Included | Merge with drag-to-reorder, split by pages or ranges, rotate, extract, remove and reorder pages with real thumbnails |
 | 3 · Included | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
-| 4 · Edit | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
-| 5 · Security | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
+| 4 · Included | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
+| 5 · Current | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
 | 6 · Special tools | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
 | 7 · Hindi to English | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
 | 8 · Pro touches | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
