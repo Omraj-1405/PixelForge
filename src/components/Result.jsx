@@ -19,7 +19,7 @@ export function Download({ file, children, primary }) {
 // Load the generated file back into PDF.js. The download uses this exact File.
 export default function Result({ result, onEdit, children }) {
   const [index, setIndex] = useState(0)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(result.startPage || 1)
   const [zoom, setZoom] = useState(100)
   const [opened, setOpened] = useState(null)
   const [error, setError] = useState('')
@@ -45,7 +45,7 @@ export default function Result({ result, onEdit, children }) {
 
   return <section className="reader result" aria-label="Output preview">
     <div className="reader-links">
-      <button className="plain back-link" onClick={onEdit}><Icon name="back" size={17}/>Back to options</button>
+      <button className="plain back-link" onClick={onEdit}><Icon name="back" size={17}/>{result.startPage ? 'Back to editor' : 'Back to options'}</button>
       <span className="result-count">{countLabel(result.files.length, 'PDF')} ready</span>
     </div>
     <div className="reader-card glass">
