@@ -170,6 +170,9 @@ export default function Preview({ info, page, setPage, zoom, setZoom, remove }) 
           <Link to="/security/redact"><Icon name="redact" size={16}/>Redact</Link>
           <Link to="/security/metadata"><Icon name="metadata" size={16}/>Metadata</Link>
           <Link to="/security/erase"><Icon name="erase" size={16}/>Watermark Remover</Link>
+          <Link to="/special/crop"><Icon name="crop" size={16}/>Label Cropper</Link>
+          <Link to="/special/ocr"><Icon name="ocr" size={16}/>OCR</Link>
+          <Link to="/special/scan"><Icon name="scan" size={16}/>Make Scanned PDF</Link>
         </nav>
         <div className="reader-controls">
           <PageControl count={info.count} page={page} change={setPage}/>
