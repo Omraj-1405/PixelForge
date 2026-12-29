@@ -5,7 +5,8 @@ import Header from './components/Header'
 import Home from './pages/Home'
 import Preview from './pages/Preview'
 import Organise from './pages/Organise'
-import { tools } from './data/tools'
+import Convert from './convert/Convert'
+import { tools, toolPath } from './data/tools'
 import { readTheme, saveTheme, themeValues } from './lib/theme'
 
 export default function App() {
@@ -49,7 +50,7 @@ export default function App() {
 
   // Switch routes without putting file contents or names into the address.
   useLayoutEffect(() => {
-    const tool = tools.find(t => t.phase === 2 && location.pathname === '/organise/' + t.icon)
+    const tool = tools.find(t => location.pathname === toolPath(t))
     document.title = tool ? tool.name + ' — PixelForge' :
       location.pathname === '/preview' ? 'PDF preview — PixelForge' : 'PixelForge — PDF workspace'
     if (lastPage.current !== location.pathname) {
@@ -94,9 +95,10 @@ export default function App() {
               <Preview info={documentInfo} page={page} setPage={setPage}
                 zoom={zoom} setZoom={setZoom} remove={() => replaceDocument(null)}/>
               : <Navigate to="/" replace/>}/>
-            {tools.filter(tool => tool.phase === 2).map(tool =>
-              <Route key={tool.icon} path={'/organise/' + tool.icon}
-                element={<Organise tool={tool} initial={documentInfo}/>}/>
+            {tools.filter(toolPath).map(tool =>
+              <Route key={tool.icon} path={toolPath(tool)}
+                element={tool.phase === 2 ? <Organise tool={tool} initial={documentInfo}/> :
+                  <Convert tool={tool} initial={documentInfo}/>}/>
             )}
             <Route path="*" element={<Navigate to="/" replace/>}/>
           </Routes>
