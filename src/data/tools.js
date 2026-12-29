@@ -2,6 +2,7 @@
 export function toolPath(tool) {
   if (tool.phase === 2) return '/organise/' + tool.icon
   if (tool.phase === 3) return '/convert/' + tool.icon
+  if (tool.phase === 4) return '/edit/' + tool.icon
   return null
 }
 
@@ -16,10 +17,10 @@ export const tools = [
   ['Organise', 'Remove Pages', 'Delete pages you don’t need', 'remove', 'rose', 2, 'delete discard'],
   ['Organise', 'Reorder Pages', 'Drag pages into a new order', 'reorder', 'cyan', 2, 'arrange sort move'],
   ['Organise', 'Label Cropper', 'Batch crop shipping labels', 'crop', 'cyan', 6, 'print trim'],
-  ['Edit', 'Editor', 'Add text, sign and fill forms', 'edit', 'blue', 4, 'image images signature change text write undo redo'],
-  ['Edit', 'Annotate', 'Highlight, draw and add notes', 'pen', 'gold', 4, 'mark comments'],
+  ['Edit', 'Editor', 'Add text, images, sign and fill forms', 'edit', 'blue', 4, 'image images signature change text write undo redo'],
+  ['Edit', 'Annotate', 'Highlight, draw and add sticky notes', 'pen', 'gold', 4, 'mark comments'],
   ['Edit', 'Stamp', 'Mark pages with a stamp', 'stamp', 'rose', 4, 'approved draft'],
-  ['Edit', 'Watermark', 'Add a text or image watermark', 'water', 'violet', 4, 'overlay logo'],
+  ['Edit', 'Watermark', 'Add a text or image watermark', 'water', 'violet', 4, 'overlay logo image text opacity rotate'],
   ['Edit', 'Page Numbers', 'Number pages in a PDF', 'numbers', 'cyan', 4, 'pagination'],
   ['Edit', 'Headers & Footers', 'Add text above or below the page', 'margin', 'blue', 4, 'header footer'],
   ['Security', 'Watermark Remover', 'Remove separate marks in your files', 'erase', 'mint', 5, 'delete watermark objects'],
