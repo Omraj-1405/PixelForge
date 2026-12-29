@@ -1,14 +1,14 @@
 # PixelForge
 
-**Phase 3 · Convert and compress**
+**Phase 4 · Current PDFs**
 
 PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads and qpdf optimises PDFs in a local Web Worker. Processing runs on your device. The app only remembers theme preferences.
 
 ## Start from GitHub
 
-Select the `phase-3-convert` branch to try Phase 3. The default `main` branch has the earlier release until these changes are merged.
+Select the `phase-4-editor` branch to try Phase 4. The default `main` branch has the earlier release until these changes are merged.
 
-Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or later in the 24.x series with npm.
+Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or newer with npm.
 
 ```sh
 npm ci
@@ -19,10 +19,10 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs 4175
+node serve.mjs 4177
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4175/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4177/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
 
@@ -33,14 +33,14 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 ## Run the prebuilt release ZIP on Windows
 
 1. Right-click the ZIP, select **Extract All** and open the extracted **pixelforge** folder. Check that `serve.mjs` and the `dist` folder are visible.
-2. Type `cmd` in File Explorer’s address bar and press Enter. In Command Prompt, run `node --version`. Use Node.js 24.13 or later in the 24.x line. If the command is missing, install [Node.js with npm](https://nodejs.org/en/download) and reopen Command Prompt.
+2. Type `cmd` in File Explorer’s address bar and press Enter. In Command Prompt, run `node --version`. Use Node.js 24.13 or newer. If the command is missing, install [Node.js with npm](https://nodejs.org/en/download) and reopen Command Prompt.
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs 4175
+node serve.mjs 4177
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4175/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4176` and visit [port 4176](http://127.0.0.1:4176/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4177/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4178` and visit [port 4178](http://127.0.0.1:4178/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -56,7 +56,29 @@ npm run dev
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-3.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-4.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try the editor
+
+From the home page, choose **Edit → Editor**. The six Edit cards all open the same workspace, starting on different tools. If you already opened a PDF on the home page, select **Edit PDF** from its preview. To start over inside the editor, use **Close PDF**.
+
+1. Select **Try a sample**. In **Text**, type a short line and tap the page where it belongs. A dashed box is a draft. Use **Add text** to apply it. Drag an applied item to move it or select it under **Changes** to adjust or delete it. In **Precise position**, use the sliders to position an item without dragging.
+2. Use **Change text** and choose the line “Coastal”. Replace it with “Bay” and choose **Apply replacement**. Check the line on the page. Try Undo and Redo. Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z work outside text fields. On a Mac use Command in place of Ctrl.
+3. Try **Image** with a JPG or PNG. Drag across the page in **Highlight** or **Draw**. Each gesture applies a change immediately. **Sticky note** saves a real PDF comment. Open its marker in a reader with comment support. Try a preset **Stamp** or type your own.
+4. Choose **Watermark** and select text or an image. Change position, size, rotation, opacity and page range. Use `2` to mark only page 2. Try **Page numbers** and **Header & footer**. Ranges such as `1, 3-5` apply in document order. Numbering skips unselected pages. The last number in a format such as “Page 5 of 8” is the last assigned number.
+5. Choose **Preview result** and compare both pages. **Back to editor** keeps your changes in this tab. **Download PDF** saves the file shown in the preview. Check your download in another reader. Only edits you applied are included. Leaving the editor clears your changes.
+6. Return to **Editor → Open sample form**. Type a practice name and choose **Apply field**. Do the same for the dropdown, session and checkbox. Choose **Signature** and use the white pad followed by **Use drawing**, or upload a signature image. Tap inside the signature area on the page, press **Add signature**, preview and download. Reopen to check the fields are still editable.
+
+On small screens, scroll below the page for the options and use **View page** to jump back. Use **Pan** when zoomed in to scroll on the page without drawing. Use **Resume editing** to place changes again. The page thumbnails show the source document.
+
+### What the editor can safely change
+
+- **Text** uses standard PDF fonts with Western European characters. An unsupported character triggers a message. Very large additions shrink to fit. **Change text** only offers standalone lines in plain ASCII, with a recognised standard Type 1 font, WinAnsi encoding, simple positioning and enough width. Embedded fonts, complex layouts and image-only pages often have no matches. Scans need OCR in a later phase.
+- Keep a copy of every original. Text changes may leave data in unused PDF objects. **Never use replacement, highlights or overlays to hide private information.** Secure redaction is a separate phase.
+- **Forms** supports standard writable text, checkbox, radio and single-choice fields. Password fields, rich text, file pickers, locked fields and multi-select lists are skipped. XFA documents cannot be rewritten here. Special formatting, calculations, custom fonts and scripts may behave differently in a reader. Review every field.
+- Drawn or uploaded signatures are visible marks without identity verification. Rewriting a signed PDF can invalidate existing digital signatures. This app does not create a digital certificate.
+- The editor keeps a change list in memory until you leave. Most visual changes become page content in the downloaded PDF. Notes remain comments and supported form fields remain editable. Added watermarks have separate marked streams. Removing existing watermark objects belongs to Phase 5.
+- PDF writing and text inspection run in a browser worker. The first refresh of applied form fields or original text may take a moment on large files. The final preview opens the actual generated bytes. No server receives documents, images, signatures or form values.
 
 ## Try the four Convert tools
 
@@ -99,7 +121,7 @@ The automated tests use temporary pages with individual letters, widths and rota
 - The app rejects encrypted inputs that require a password. Some protected files can open in the viewer but fail when copied. Choose a legitimately unlocked source.
 - Files are read locally. The reader can load large PDFs in sections. The writer needs enough memory for source files, output files and any ZIP. A very large job can exhaust the browser before an error can appear. Try smaller batches. No page quota or upload service is used.
 - Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
-- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Six Organise tools and four Convert tools have active links. Later phases are listed for planning.
+- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Six Organise, six Edit and four Convert tools have active links. Later phases are listed for planning.
 
 ## Folder guide
 
@@ -120,6 +142,10 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `src/convert/helpers.js`, `jobs.js` | Image checks, page geometry, local rendering and text reconstruction |
 | `src/convert/convert.worker.js`, `compress.js`, `write.js` | Cancellable PDF writing, qpdf WebAssembly and ZIP generation |
 | `src/convert/convert.css` | Conversion layouts and mobile styles |
+| `src/edit/Editor.jsx`, `Inspector.jsx`, `Signature.jsx` | Tools, file selection, settings, change history and signature pad |
+| `src/edit/Paper.jsx`, `layout.js`, `editor.css` | Page overlay, pointer input, positions, font metrics, undo/redo and responsive styling |
+| `src/edit/job.js`, `edit.worker.js`, `pdf.js` | Worker lifecycle, generated practice form and PDF export |
+| `src/edit/forms.js`, `replace.js` | Supported form fields and narrow original text replacement |
 | `src/organise.css` | Responsive layout for the six page tools |
 | `src/lib/theme.js` | Default colours, contrast and saved preferences |
 | `src/index.css`, `src/reader.css` | Tailwind, glass surfaces, mobile layout and motion |
@@ -141,7 +167,7 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | --- | --- |
 | 1 · Included | Responsive home page, glass transitions, four themes, search, file checks and the PDF viewer |
 | 2 · Included | Merge with drag-to-reorder, split by pages or ranges, rotate, extract, remove and reorder pages with real thumbnails |
-| 3 · Current | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
+| 3 · Included | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
 | 4 · Edit | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
 | 5 · Security | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
 | 6 · Special tools | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
