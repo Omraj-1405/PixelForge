@@ -7,6 +7,7 @@ import Preview from './pages/Preview'
 import Organise from './pages/Organise'
 import Convert from './convert/Convert'
 import Editor from './edit/Editor'
+import Special from './special/Special'
 import Security from './security/Security'
 import { tools, toolPath } from './data/tools'
 import { readTheme, saveTheme, themeValues } from './lib/theme'
@@ -113,6 +114,7 @@ export default function App() {
                 element={tool.phase === 2 ? <Organise tool={tool} initial={documentInfo}/> :
                   tool.phase === 3 ? <Convert tool={tool} initial={documentInfo}/> :
                   tool.phase === 4 ? <Editor tool={tool} initial={documentInfo} initialPage={page}/> :
+                  tool.phase === 6 ? <Special tool={tool} initial={documentInfo} initialPage={page} requestUnlock={requestUnlock}/> :
                   <Security tool={tool} initial={documentInfo} initialPage={page} lockedFile={lockedFile} requestUnlock={requestUnlock}/>}/>
             )}
             <Route path="*" element={<Navigate to="/" replace/>}/>
