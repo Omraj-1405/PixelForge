@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { categories, findTools, tools } from '../data/tools'
+import { categories, findTools, tools, toolPath } from '../data/tools'
 import Icon from './Icon'
 
 export default function Catalogue({ query, setQuery, category, select }) {
@@ -66,14 +66,14 @@ export default function Catalogue({ query, setQuery, category, select }) {
               <h3>{group}</h3>
               <span className="count">{items.length}</span>
               <span className="hairline grow" />
-              <span className="planned">{items.some(tool => tool.phase === 2) ?
-                items.filter(tool => tool.phase === 2).length + ' available' : 'Planned'}</span>
+              <span className="planned">{items.some(toolPath) ?
+                items.filter(toolPath).length + ' available' : 'Planned'}</span>
             </div>
             <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map(tool => (
-                <li key={tool.name} className={tool.phase === 2 ? 'live-card' : 'tool glass'}>
-                  {tool.phase === 2 ? (
-                    <Link className="tool glass" to={'/organise/' + tool.icon} aria-label={tool.name}>
+                <li key={tool.name} className={toolPath(tool) ? 'live-card' : 'tool glass'}>
+                  {toolPath(tool) ? (
+                    <Link className="tool glass" to={toolPath(tool)} aria-label={tool.name}>
                       <div className={'tool-icon ' + tool.color}><Icon name={tool.icon} size={25}/></div>
                       <div className="grow"><h4>{tool.name}</h4><p>{tool.line}</p></div>
                       <Icon name="arrow" size={18} className="go-icon"/>

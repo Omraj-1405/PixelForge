@@ -4,7 +4,7 @@ import { Sheet, PageControl } from '../pages/Preview'
 import { previewFile, formatSize } from '../lib/pdf'
 import { countLabel } from '../lib/organise'
 
-function Download({ file, children, primary }) {
+export function Download({ file, children, primary }) {
   const [url, setUrl] = useState('')
   useEffect(() => {
     const link = URL.createObjectURL(file)
@@ -17,7 +17,7 @@ function Download({ file, children, primary }) {
 }
 
 // Load the generated file back into PDF.js. The download uses this exact File.
-export default function Result({ result, onEdit }) {
+export default function Result({ result, onEdit, children }) {
   const [index, setIndex] = useState(0)
   const [page, setPage] = useState(1)
   const [zoom, setZoom] = useState(100)
@@ -49,6 +49,7 @@ export default function Result({ result, onEdit }) {
       <span className="result-count">{countLabel(result.files.length, 'PDF')} ready</span>
     </div>
     <div className="reader-card glass">
+      {children}
       <div className="document-bar">
         <div className="document-meta">
           <span className="file-symbol"><Icon name="file" size={23}/></span>
@@ -58,7 +59,7 @@ export default function Result({ result, onEdit }) {
           </div>
         </div>
         <div className="download-actions">
-          {ready && <Download key={index} file={file} primary={!result.zip}>Download PDF</Download>}
+          {ready && <Download key={index} file={file} primary={!result.zip}>{result.unchanged ? 'Download original' : 'Download PDF'}</Download>}
           {ready && result.zip && <Download file={result.zip} primary>Download all as ZIP</Download>}
         </div>
       </div>
