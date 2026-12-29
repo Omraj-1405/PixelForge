@@ -1,5 +1,6 @@
 // Run after tests and the Vite build. Package only these project files and built assets.
 import { readFileSync, writeFileSync, lstatSync, readdirSync } from 'node:fs'
+import { modelFiles, runtimeFiles } from './translation-files.mjs'
 import { ocrFiles } from './ocr-assets.mjs'
 import { zipSync, unzipSync } from 'fflate'
 import { deepStrictEqual } from 'node:assert'
@@ -16,7 +17,11 @@ const sources = [
   "public/mark.svg",
   "public/sample.pdf",
   "scripts/ocr-assets.mjs",
+  "scripts/onnx-license.txt",
+  "scripts/onnx-notices.txt",
   "scripts/package.mjs",
+  "scripts/prepare-translation.mjs",
+  "scripts/translation-files.mjs",
   "serve.mjs",
   "src/App.jsx",
   "src/components/Catalogue.jsx",
@@ -81,6 +86,13 @@ const sources = [
   "src/special/special.css",
   "src/special/special.worker.js",
   "src/special/write.js",
+  "src/translate/Review.jsx",
+  "src/translate/Translate.jsx",
+  "src/translate/client.js",
+  "src/translate/language.js",
+  "src/translate/output.js",
+  "src/translate/translation.css",
+  "src/translate/translation.worker.js",
   "src/workers/organise.worker.js",
   "tests/collect-notices.mjs",
   "tests/convert.test.mjs",
@@ -89,6 +101,7 @@ const sources = [
   "tests/organise.test.mjs",
   "tests/security.test.mjs",
   "tests/special.test.mjs",
+  "tests/translation.test.mjs",
   "vite.config.js"
 ]
 const entries = Object.create(null)
@@ -102,10 +115,12 @@ for (const name of readdirSync('dist/assets').sort()) {
   if (/^[a-zA-Z0-9_.-]+\.(m?js|css|woff2|svg|wasm)$/.test(name)) include('dist/assets/' + name)
 }
 for (const file of Object.keys(ocrFiles)) include('dist/ocr/' + file)
-const archive = zipSync(entries, { level: 6 })
+for (const file of Object.keys(modelFiles)) include('dist/models/hi-en/' + file)
+for (const file of runtimeFiles) include('dist/runtime/' + file)
+const archive = zipSync(entries, { level: 4 })
 const unpacked = unzipSync(archive)
 deepStrictEqual(Object.keys(unpacked).sort(), Object.keys(entries).sort())
 for (const name of Object.keys(entries)) deepStrictEqual(unpacked[name], entries[name])
-const destination = 'PixelForge-Phase-6.zip'
+const destination = 'PixelForge-Phase-7.zip'
 writeFileSync(destination, archive, { flag: 'wx' })
 console.log('Wrote ' + destination + ' with ' + Object.keys(entries).length + ' checked files.')
