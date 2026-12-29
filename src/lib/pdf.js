@@ -1,6 +1,6 @@
 // Keep the document in this tab. PDF.js uses a local worker for the heavy work.
 export const damaged = 'This PDF looks damaged or incomplete. Save a fresh copy and try again.'
-export const locked = 'This PDF is locked. Choose a copy you can open without a password.'
+export const locked = 'This PDF is locked. Use Unlock with the correct password.'
 export const oneFile = 'Choose one PDF at a time for this viewer.'
 export const outOfMemory = 'This PDF is too large or complex for the available browser memory. Close other tabs or try a smaller copy.'
 export const unreadable = 'The browser could not read this file. Check that it is still on your device and choose it again.'
@@ -68,7 +68,7 @@ async function localSource(file, pdfjs, signal, fail) {
   }
 }
 
-export async function openFirstPage(file, pdfjs, signal) {
+export async function openFirstPage(file, pdfjs, signal, password) {
   signal.throwIfAborted()
   let task, closing, readFailure
   const close = () => {
@@ -83,7 +83,7 @@ export async function openFirstPage(file, pdfjs, signal) {
     })
     signal.throwIfAborted()
     task = pdfjs.getDocument({
-      ...source, stopAtErrors: true, isEvalSupported: false,
+      ...source, password, stopAtErrors: true, isEvalSupported: false,
       useSystemFonts: true, useWasm: false, enableXfa: false
     })
     signal.addEventListener('abort', cancel, { once: true })
@@ -143,11 +143,11 @@ async function loadReader() {
   }
 }
 
-export async function previewFile(file, signal) {
+export async function previewFile(file, signal, password) {
   await checkFile(file)
   signal.throwIfAborted()
   const pdfjs = await loadReader()
-  const opened = await openFirstPage(file, pdfjs, signal)
+  const opened = await openFirstPage(file, pdfjs, signal, password)
   const canvas = document.createElement('canvas')
   try {
     await paintPage(opened.page, canvas, 280, signal, 1)
