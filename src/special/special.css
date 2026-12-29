@@ -1,0 +1,71 @@
+/* Special tools reuse the document viewer, glass panels and theme colours. */
+.special .reader-links { min-height:52px; }
+.special .tool-heading { margin:6px 0 22px; }
+.special .sec-grid { grid-template-columns:minmax(0,1fr) minmax(338px,35%); }
+.special #proof { scroll-margin-top:90px; }
+.special .sec-stack { gap:14px; }
+.special button:disabled { cursor:default; opacity:.48; }
+.special .sec-row strong { font-size:14px; font-weight:630; }
+.special .sec-row .plain,.pf-tip .plain,.pf-jump { display:inline-flex; align-items:center; gap:5px; }
+.pf-batch { padding-bottom:14px; border-bottom:1px solid var(--line); }
+.pf-files { margin-top:8px; max-height:175px; overflow:auto; }
+.pf-file { display:flex; align-items:center; gap:2px; padding-block:2px; }
+.pf-file button:first-child { display:flex; align-items:center; min-width:0; gap:9px; padding:6px 9px;
+  font-size:13px; font-weight:540; text-align:left; flex:1; border:1px solid transparent; border-radius:10px; }
+.pf-file button:first-child[aria-pressed=true] { border-color:var(--action-ink); color:var(--action-ink); background:var(--haze); }
+.pf-file button:first-child:focus-visible { outline-offset:-3px; }
+.pf-file button:first-child:hover { background:var(--bar); }
+.pf-file img { width:25px; height:32px; object-fit:contain; border-radius:2px; background:white; box-shadow:0 2px 5px #17243f22; }
+.pf-file span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-file .icon-button { width:32px; height:38px; }
+.pf-flip { transform:rotate(180deg); }
+.pf-cuts { overflow:hidden; }
+.pf-cuts > div { position:absolute; border:2px solid #5b3bd3; outline:1px solid white;
+  outline-offset:-3px; background:#6144f40a; pointer-events:none; }
+.pf-cuts > div:only-child { box-shadow:0 0 0 10000px #11173360; }
+.pf-cuts span { position:absolute; top:0; left:0; font-size:11px; font-weight:650; line-height:20px;
+  min-width:20px; padding:0 4px; text-align:center; background:#5b3bd3; color:white; border-bottom-right-radius:5px; }
+.pf-tip { display:flex; justify-content:center; align-items:center; gap:14px; }
+.pf-tip button { font-size:13px; min-height:30px; }
+.pf-estimate { font-size:12px; color:var(--muted); padding-top:12px; border-top:1px solid var(--line); }
+.pf-estimate strong { color:var(--ink); }
+.pf-fields { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px; }
+.pf-fields input,.pf-fields select { min-width:0; }
+.pf-range { margin-top:-6px; }
+.special .pf-presets { margin-top:8px; }
+.special .pf-presets button { white-space:nowrap; flex:auto; }
+.pf-details summary { color:var(--action-ink); cursor:pointer; font-size:13px; font-weight:600; padding:5px 0; }
+.pf-details .sec-edges { margin-top:9px; }
+.pf-slider output { float:right; font-size:13px; color:var(--action-ink); }
+.pf-slider input { margin-top:6px; height:27px; }
+.special .pf-jump { display:none; }
+.pf-report { background:var(--haze); padding:16px 22px; }
+.pf-report .sec-row { flex-wrap:wrap; gap:10px; }
+.pf-report h2 { font-size:17px; font-weight:670; letter-spacing:-.025em; }
+.pf-report p,.pf-transcript span { font-size:13px; margin:3px 0; color:var(--muted); }
+.pf-report p.pf-missed { color:var(--danger); }
+.pf-report .secondary { text-decoration:none; font-size:14px; min-height:42px; }
+.pf-transcript { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; }
+.pf-transcript select { background:var(--surface); padding:7px; border:1px solid var(--line); border-radius:8px; font-size:14px; }
+.pf-transcript pre { white-space:pre-wrap; overflow-wrap:anywhere; flex-basis:100%; font:inherit;
+  line-height:1.65; padding:14px; max-height:215px; overflow:auto; background:var(--surface); border-radius:10px; }
+@media(max-width:940px) {
+  .special .sec-grid { grid-template-columns:minmax(0,1fr) 306px; gap:14px; }
+}
+@media(max-width:760px) {
+  .special .sec-grid { grid-template-columns:minmax(0,1fr); }
+  .special .pf-jump { display:inline-flex; justify-content:center; }
+  .special .sec-stack { gap:12px; }
+  .pf-file .icon-button { height:42px; width:36px; }
+  .pf-report { padding:15px; }
+  .special .notice { flex-wrap:wrap; }
+  .special .notice > span { flex:1 1 140px; }
+  .pf-details summary { padding-block:10px; }
+  .special .sec-stack .pf-presets button { height:42px; }
+  .special .pf-slider input { height:32px; }
+  .pf-tip { padding:8px 12px; }
+}
+@media(max-width:380px) {
+  .special .pf-fields { grid-template-columns:minmax(0,1fr); }
+  .special .sec-stack .pf-presets button { font-size:12px; }
+}
