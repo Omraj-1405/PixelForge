@@ -35,6 +35,17 @@ const sources = [
   "src/convert/jobs.js",
   "src/convert/write.js",
   "src/data/tools.js",
+  "src/edit/Editor.jsx",
+  "src/edit/Inspector.jsx",
+  "src/edit/Paper.jsx",
+  "src/edit/Signature.jsx",
+  "src/edit/edit.worker.js",
+  "src/edit/editor.css",
+  "src/edit/forms.js",
+  "src/edit/job.js",
+  "src/edit/layout.js",
+  "src/edit/pdf.js",
+  "src/edit/replace.js",
   "src/index.css",
   "src/lib/organise.js",
   "src/lib/pdf.js",
@@ -50,6 +61,7 @@ const sources = [
   "src/workers/organise.worker.js",
   "tests/collect-notices.mjs",
   "tests/convert.test.mjs",
+  "tests/edit.test.mjs",
   "tests/home.test.mjs",
   "tests/organise.test.mjs",
   "vite.config.js"
@@ -68,6 +80,6 @@ const archive = zipSync(entries, { level: 6 })
 const unpacked = unzipSync(archive)
 deepStrictEqual(Object.keys(unpacked).sort(), Object.keys(entries).sort())
 for (const name of Object.keys(entries)) deepStrictEqual(unpacked[name], entries[name])
-const destination = 'PixelForge-Phase-3.zip'
+const destination = 'PixelForge-Phase-4.zip'
 writeFileSync(destination, archive, { flag: 'wx' })
 console.log('Wrote ' + destination + ' with ' + Object.keys(entries).length + ' checked files.')
