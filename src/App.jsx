@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Preview from './pages/Preview'
 import Organise from './pages/Organise'
 import Convert from './convert/Convert'
+import Editor from './edit/Editor'
 import { tools, toolPath } from './data/tools'
 import { readTheme, saveTheme, themeValues } from './lib/theme'
 
@@ -81,7 +82,7 @@ export default function App() {
         main.current.scrollIntoView({ block: 'start' })
       }}>Skip to PDF workspace</a>
       <Header theme={theme} setTheme={setTheme} saved={saved}/>
-      <main className="page mx-auto" tabIndex="-1" ref={main} id="main">
+      <main className={'page mx-auto' + (location.pathname.startsWith('/edit/') ? ' wide-editor' : '')} tabIndex="-1" ref={main} id="main">
         <motion.div key={location.pathname}
           initial={reduced ? false : { opacity: 0.4, y: 9, filter: 'blur(5px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -98,7 +99,8 @@ export default function App() {
             {tools.filter(toolPath).map(tool =>
               <Route key={tool.icon} path={toolPath(tool)}
                 element={tool.phase === 2 ? <Organise tool={tool} initial={documentInfo}/> :
-                  <Convert tool={tool} initial={documentInfo}/>}/>
+                  tool.phase === 3 ? <Convert tool={tool} initial={documentInfo}/> :
+                  <Editor tool={tool} initial={documentInfo} initialPage={page}/>}/>
             )}
             <Route path="*" element={<Navigate to="/" replace/>}/>
           </Routes>
