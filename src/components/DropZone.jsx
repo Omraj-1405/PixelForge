@@ -3,14 +3,15 @@ import { motion, useReducedMotion } from 'framer-motion'
 import Icon from './Icon'
 import Folder from './Folder'
 import { Link } from 'react-router-dom'
-import { previewFile, oneFile, friendlyError, unreadable } from '../lib/pdf'
+import { previewFile, oneFile, friendlyError, unreadable, locked } from '../lib/pdf'
 
-export default function DropZone({ preview, setPreview }) {
+export default function DropZone({ preview, setPreview, requestUnlock }) {
   const input = useRef(null)
   const running = useRef(null)
   const [dragging, setDragging] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [pending,setPending] = useState(null)
   const reduced = useReducedMotion()
   const [large, setLarge] = useState(false)
 
@@ -47,11 +48,13 @@ export default function DropZone({ preview, setPreview }) {
     running.current?.abort()
     const job = new AbortController()
     running.current = job
+    setPending(null)
     setLarge(false)
     setBusy(true)
     setError('')
+    let file
     try {
-      const file = await getFile()
+      file = await getFile()
       job.signal.throwIfAborted()
       // This is a progress hint, never a refusal based on file size.
       setLarge(file.size > 50 * 1024 * 1024)
@@ -63,7 +66,9 @@ export default function DropZone({ preview, setPreview }) {
     } catch (err) {
       if (job.signal.aborted) return
       const fallback = err instanceof DOMException || err instanceof TypeError ? unreadable : err.message
-      setError(friendlyError(err, fallback || unreadable))
+      const message = friendlyError(err, fallback || unreadable)
+      if (message === locked) setPending(file)
+      setError(message)
     } finally {
       if (!job.signal.aborted) {
         setBusy(false)
@@ -129,7 +134,8 @@ export default function DropZone({ preview, setPreview }) {
       {dragging && <div className="drag-label">Release to preview</div>}
       {error && <div className="notice" role="alert">
         <Icon name="alert" size={18}/><span>{error}</span>
-        <button className="icon-button" aria-label="Dismiss error" onClick={() => setError('')}><Icon name="close" size={17}/></button>
+        {error===locked && pending && <button className="plain" onClick={()=>requestUnlock(pending)}>Unlock PDF</button>}
+        <button className="icon-button" aria-label="Dismiss error" onClick={() => {setPending(null);setError('')}}><Icon name="close" size={17}/></button>
       </div>}
     </section>
   )

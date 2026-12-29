@@ -25,7 +25,10 @@ export default function Result({ result, onEdit, children }) {
   const [error, setError] = useState('')
   const title = useRef(null)
   const file = result.files[index]
-  const ready = opened?.file === file
+  // Security tools already reopened their exact output, including encrypted
+  // results. Reuse the reader and keep the password out of result state.
+  const reader = result.checked || opened
+  const ready = reader?.file === file
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true })
@@ -33,6 +36,7 @@ export default function Result({ result, onEdit, children }) {
   }, [])
 
   useEffect(() => {
+    if (result.checked) return
     const job = new AbortController()
     setError('')
     setOpened(null)
@@ -41,11 +45,11 @@ export default function Result({ result, onEdit, children }) {
       else info.close().catch(() => {})
     }).catch(err => { if (!job.signal.aborted) setError(err.message) })
     return () => job.abort()
-  }, [file])
+  }, [file,result.checked])
 
   return <section className="reader result" aria-label="Output preview">
     <div className="reader-links">
-      <button className="plain back-link" onClick={onEdit}><Icon name="back" size={17}/>{result.startPage ? 'Back to editor' : 'Back to options'}</button>
+      <button className="plain back-link" onClick={onEdit}><Icon name="back" size={17}/>{result.startPage && !result.checked ? 'Back to editor' : 'Back to options'}</button>
       <span className="result-count">{countLabel(result.files.length, 'PDF')} ready</span>
     </div>
     <div className="reader-card glass">
@@ -55,7 +59,7 @@ export default function Result({ result, onEdit, children }) {
           <span className="file-symbol"><Icon name="file" size={23}/></span>
           <div className="min-w-0">
             <h2 ref={title} tabIndex="-1" title={file.name} dir="auto">{file.name}</h2>
-            <p>{ready ? countLabel(opened.count) + ' · ' : ''}{formatSize(file.size)}</p>
+            <p>{ready ? countLabel(reader.count) + ' · ' : ''}{formatSize(file.size)}</p>
           </div>
         </div>
         <div className="download-actions">
@@ -70,7 +74,7 @@ export default function Result({ result, onEdit, children }) {
       </label>}
       {error ? <p role="alert" className="notice">Could not preview the result. {error}</p> : ready ? <>
         <div className="reader-controls">
-          <PageControl count={opened.count} page={page} change={setPage}/>
+          <PageControl count={reader.count} page={page} change={setPage}/>
           <span className="zoom-divider"/>
           <div className="reader-group">
             <button className="icon-button" aria-label="Zoom out" disabled={zoom <= 25}
@@ -81,7 +85,7 @@ export default function Result({ result, onEdit, children }) {
             <button className="fit" onClick={() => setZoom(100)}>Fit</button>
           </div>
         </div>
-        <Sheet doc={opened.doc} page={page} zoom={zoom}/>
+        <Sheet doc={reader.doc} page={page} zoom={zoom}/>
       </> : <p className="processing" role="status">Opening the generated PDF…</p>}
     </div>
     <p className="reader-hint"><Icon name="shield" size={16}/>Review the result before sharing. Your original files are unchanged.</p>
