@@ -1,35 +1,5 @@
 import { friendlyError } from '../lib/pdf.js'
-
-// Render one visible page at a time. Both the selection surface and this
-// export use the full PDF.js viewport with the page's intrinsic rotation.
-async function readPixels(doc,number,dpi,signal) {
-  const page=await doc.getPage(number)
-  const canvas=document.createElement('canvas')
-  const base=page.getViewport({scale:1})
-  const viewport=page.getViewport({scale:dpi/72})
-  const width=Math.ceil(viewport.width),height=Math.ceil(viewport.height)
-  let render
-  const cancel=()=>render?.cancel()
-  try {
-    signal.throwIfAborted()
-    canvas.width=width
-    canvas.height=height
-    const ctx=canvas.getContext('2d',{willReadFrequently:true})
-    if (!ctx || !width || !height || canvas.width!==width || canvas.height!==height) throw new RangeError()
-    render=page.render({canvas,viewport,background:'white',
-      transform:[width/viewport.width,0,0,height/viewport.height,0,0]})
-    signal.addEventListener('abort',cancel,{once:true})
-    await render.promise
-    signal.throwIfAborted()
-    const rgba=ctx.getImageData(0,0,width,height).data
-    if (!rgba.length || rgba[3]!==255) throw new RangeError()
-    return {width,height,pageWidth:base.width,pageHeight:base.height,rgba}
-  } finally {
-    signal.removeEventListener('abort',cancel)
-    canvas.width=canvas.height=0
-    page.cleanup()
-  }
-}
+import { readPixels } from '../lib/readPixels.js'
 
 // The worker is disposable. This also clears its in-memory filesystem.
 function work(request,signal,progress=()=>{},source) {
