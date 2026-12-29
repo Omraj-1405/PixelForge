@@ -6,7 +6,7 @@ export default function Home({ preview, replaceDocument, filters }) {
   return <>
     <section className="hero text-center">
       <h1>Your PDF <span>workspace</span></h1>
-      <p>Read and organise PDFs privately, right in your browser.</p>
+      <p>Read, organise and convert PDFs privately, right in your browser.</p>
     </section>
     <DropZone preview={preview} setPreview={replaceDocument}/>
     <Catalogue {...filters}/>
