@@ -166,6 +166,10 @@ export default function Preview({ info, page, setPage, zoom, setZoom, remove }) 
           <Link to="/convert/image"><Icon name="image" size={16}/>JPG / PNG</Link>
           <Link to="/convert/text"><Icon name="text" size={16}/>Extract text</Link>
           <Link to="/convert/compress"><Icon name="compress" size={16}/>Compress</Link>
+          <Link to="/security/lock"><Icon name="lock" size={16}/>Add Password</Link>
+          <Link to="/security/redact"><Icon name="redact" size={16}/>Redact</Link>
+          <Link to="/security/metadata"><Icon name="metadata" size={16}/>Metadata</Link>
+          <Link to="/security/erase"><Icon name="erase" size={16}/>Watermark Remover</Link>
         </nav>
         <div className="reader-controls">
           <PageControl count={info.count} page={page} change={setPage}/>
