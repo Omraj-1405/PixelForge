@@ -3,6 +3,7 @@ export function toolPath(tool) {
   if (tool.phase === 2) return '/organise/' + tool.icon
   if (tool.phase === 3) return '/convert/' + tool.icon
   if (tool.phase === 4) return '/edit/' + tool.icon
+  if (tool.phase === 5) return '/security/' + tool.icon
   return null
 }
 
@@ -23,7 +24,7 @@ export const tools = [
   ['Edit', 'Watermark', 'Add a text or image watermark', 'water', 'violet', 4, 'overlay logo image text opacity rotate'],
   ['Edit', 'Page Numbers', 'Number pages in a PDF', 'numbers', 'cyan', 4, 'pagination'],
   ['Edit', 'Headers & Footers', 'Add text above or below the page', 'margin', 'blue', 4, 'header footer'],
-  ['Security', 'Watermark Remover', 'Remove separate marks in your files', 'erase', 'mint', 5, 'delete watermark objects'],
+  ['Security', 'Watermark Remover', 'Remove tagged marks from your PDFs', 'erase', 'mint', 5, 'delete watermark objects'],
   ['Convert', 'Compress PDF', 'Reduce file size and compare', 'compress', 'rose', 3, 'size optimise shrink optimize'],
   ['Convert', 'PDF to JPG/PNG', 'Export pages as images in a ZIP', 'image', 'blue', 3, 'jpeg photo picture export zip'],
   ['Convert', 'Images to PDF', 'Turn pictures into a PDF', 'photo', 'gold', 3, 'jpeg jpg png photos'],
@@ -31,10 +32,10 @@ export const tools = [
   ['Convert', 'OCR', 'Make scanned pages searchable', 'ocr', 'cyan', 6, 'recognition scan'],
   ['Convert', 'Make Scanned PDF', 'Give pages a scanned look', 'scan', 'mint', 6, 'scanner paper'],
   ['Convert', 'Hindi to English', 'Review a machine translation', 'translate', 'gold', 7, 'हिंदी हिन्दी translate language'],
-  ['Security', 'Add Password', 'Protect a PDF with a password', 'lock', 'violet', 5, 'encrypt lock secure'],
+  ['Security', 'Add Password', 'Encrypt a PDF with a password', 'lock', 'violet', 5, 'encrypt lock secure'],
   ['Security', 'Redact PDF', 'Permanently remove sensitive content', 'redact', 'rose', 5, 'redaction hide sensitive'],
   ['Security', 'Metadata', 'Edit or clear document properties', 'metadata', 'blue', 5, 'author title details clear'],
-  ['Security', 'Unlock', 'Open with the correct password', 'unlock', 'mint', 5, 'decrypt remove password']
+  ['Security', 'Unlock', 'Remove a known opening password', 'unlock', 'mint', 5, 'decrypt remove password']
 ].map(([category, name, line, icon, color, phase, keywords]) =>
   ({ category, name, line, icon, color, phase, keywords }))
 
