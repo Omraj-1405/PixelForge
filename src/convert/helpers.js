@@ -82,7 +82,7 @@ export function pageText(items) {
 export function textResult(pages, name, separator) {
   const blank = pages.filter(p => !p.text.trim()).map(p => p.number)
   if (blank.length === pages.length) {
-    throw new Error('No selectable text on these pages. This may be a scan or a PDF with outlined letters. It needs OCR, planned for Phase 6.')
+    throw new Error('No selectable text on these pages. This may be a scan or a PDF with outlined letters. Try the OCR tool to read the visible letters.')
   }
   const text = pages.map(p => p.text).join(separator === 'Page break' ? '\n\f\n' : '\n\n')
   const file = new File([text], fileStem(name) + '-text.txt', { type: 'text/plain;charset=utf-8' })
