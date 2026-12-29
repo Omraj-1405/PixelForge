@@ -5,6 +5,7 @@ export function toolPath(tool) {
   if (tool.phase === 4) return '/edit/' + tool.icon
   if (tool.phase === 5) return '/security/' + tool.icon
   if (tool.phase === 6) return '/special/' + tool.icon
+  if (tool.phase === 7) return '/translate/hi-en'
   return null
 }
 
@@ -32,7 +33,7 @@ export const tools = [
   ['Convert', 'Text Extract', 'Copy selectable text from a PDF', 'text', 'violet', 3, 'txt extract text'],
   ['Convert', 'OCR', 'Make scanned pages searchable', 'ocr', 'cyan', 6, 'recognition scan English Hindi searchable'],
   ['Convert', 'Make Scanned PDF', 'Give pages a scanned look', 'scan', 'mint', 6, 'scanner paper tilt grain greyscale grayscale'],
-  ['Convert', 'Hindi to English', 'Review a machine translation', 'translate', 'gold', 7, 'हिंदी हिन्दी translate language'],
+  ['Convert', 'Hindi to English', 'Translate Hindi text and scans', 'translate', 'gold', 7, 'हिंदी हिन्दी translate language'],
   ['Security', 'Add Password', 'Encrypt a PDF with a password', 'lock', 'violet', 5, 'encrypt lock secure'],
   ['Security', 'Redact PDF', 'Permanently remove sensitive content', 'redact', 'rose', 5, 'redaction hide sensitive'],
   ['Security', 'Metadata', 'Edit or clear document properties', 'metadata', 'blue', 5, 'author title details clear'],
