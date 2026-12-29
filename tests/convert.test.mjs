@@ -27,12 +27,12 @@ async function read(bytes) {
   } finally { await task.destroy() }
 }
 
-test('Only the twenty-one implemented tools have routes', () => {
-  assert.equal(tools.filter(toolPath).length, 21)
+test('Only the twenty-four implemented tools have routes', () => {
+  assert.equal(tools.filter(toolPath).length, 24)
   assert.equal(tools.filter(t => toolPath(t)?.startsWith('/organise/')).length, 6)
   assert.deepEqual(tools.filter(t => toolPath(t)?.startsWith('/convert/')).map(t => t.icon).sort(),
     ['compress', 'image', 'photo', 'text'])
-  assert.ok(tools.filter(t => t.phase > 5).every(t => !toolPath(t)))
+  assert.ok(tools.filter(t => t.phase > 6).every(t => !toolPath(t)))
 })
 
 test('Image checks reject empty, disguised and incomplete inputs', async () => {
