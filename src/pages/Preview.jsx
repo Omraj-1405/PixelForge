@@ -173,6 +173,7 @@ export default function Preview({ info, page, setPage, zoom, setZoom, remove }) 
           <Link to="/special/crop"><Icon name="crop" size={16}/>Label Cropper</Link>
           <Link to="/special/ocr"><Icon name="ocr" size={16}/>OCR</Link>
           <Link to="/special/scan"><Icon name="scan" size={16}/>Make Scanned PDF</Link>
+          <Link to="/translate/hi-en"><Icon name="translate" size={16}/>Hindi to English</Link>
         </nav>
         <div className="reader-controls">
           <PageControl count={info.count} page={page} change={setPage}/>
