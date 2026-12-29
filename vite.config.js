@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
+import { localOCR } from './scripts/ocr-assets.mjs'
 import tailwindcss from '@tailwindcss/vite'
 
 // Relative paths let the built app work in a subfolder too.
 export default defineConfig({
   base: './',
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), localOCR()],
   worker: { format: 'es' },
   build: {
     target: 'esnext',

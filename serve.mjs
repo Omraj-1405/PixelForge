@@ -11,7 +11,7 @@ const address = 'http://' + host + ':' + port
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.wasm': 'application/wasm', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
+  '.gz': 'application/octet-stream', '.wasm': 'application/wasm', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
 }
 
 const server = http.createServer(async (req, res) => {
@@ -19,7 +19,7 @@ const server = http.createServer(async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end()
   try {
     const name = new URL(req.url, address).pathname.slice(1) || 'index.html'
-    if (!/^(assets\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
+    if (!/^((?:assets|ocr)\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
       return res.writeHead(404).end()
     }
     const file = await readFile(join(base, name))
