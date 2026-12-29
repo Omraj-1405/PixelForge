@@ -162,6 +162,7 @@ export default function Preview({ info, page, setPage, zoom, setZoom, remove }) 
           {['merge','split','rotate','extract','remove','reorder'].map(id =>
             <Link to={'/organise/' + id} key={id}><Icon name={id} size={16}/>{id === 'remove' ? 'Remove pages' : id[0].toUpperCase() + id.slice(1)}</Link>
           )}
+          <Link to="/edit/edit"><Icon name="edit" size={16}/>Edit PDF</Link>
           <Link to="/convert/image"><Icon name="image" size={16}/>JPG / PNG</Link>
           <Link to="/convert/text"><Icon name="text" size={16}/>Extract text</Link>
           <Link to="/convert/compress"><Icon name="compress" size={16}/>Compress</Link>
