@@ -2,7 +2,7 @@
 
 The names below refer to the third-party projects and assets. They do not change the ownership of the PDFs you open. Keep the applicable licence notices with redistributed builds. Run `node tests/collect-notices.mjs` after installation to generate `public/THIRD-PARTY-NOTICES.txt`. Rebuild to include the notices in `dist/`.
 
-## Included through Phase 7
+## Included through Phase 8
 
 | Component | Version | Licence | Use |
 | --- | --- | --- | --- |
@@ -54,3 +54,7 @@ The OCR dependency tree also includes **MIT** packages bmp-js, is-url, node-fetc
 The application uses six unchanged files from the specified conversion. Their sizes total about 116 MB. See [the model manifest](scripts/translation-files.mjs) for the exact paths and digests. The browser bundle and its two runtime assets come from the installed Transformers.js distribution. Node-based inference in tests uses ONNX Runtime Node (MIT). The browser uses WebAssembly.
 
 Microsoft's [licence](scripts/onnx-license.txt) and [third-party notices](scripts/onnx-notices.txt) are included from the ONNX Runtime Web commit above. The package lock and [combined notices](public/THIRD-PARTY-NOTICES.txt) record additional dependencies. The conversion card identifies the original project. The original licence and conversion metadata are reported separately so that the difference is visible before redistribution.
+
+## Offline and batch features in Phase 8
+
+Phase 8 adds no npm dependency, external service or model. Installation, offline caching and shortcuts use built-in browser features. Batch exports reuse the libraries listed above. The installation icons are local PNG versions of PixelForge’s existing vector mark.

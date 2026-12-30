@@ -1,12 +1,12 @@
 # PixelForge
 
-**Phase 7 · Hindi to English, with local OCR and editable translations**
+**Phase 8 · Batch tools, offline access and connected PDF workflows**
 
-PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads, qpdf handles optimisation and protection, Tesseract recognises printed English and Hindi, and OPUS-MT translates Hindi into English. Processing runs on your device. The app only remembers theme preferences.
+PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads, qpdf handles optimisation and protection, Tesseract recognises printed English and Hindi, and OPUS-MT translates Hindi into English. Processing runs on your device. The app can remember your theme, favourite tools and recent tool names. It can also save the app itself for offline use.
 
 ## Start from GitHub
 
-Select the `phase-7-translation` branch to try Phase 7. The default `main` branch has the earlier release until these changes are merged.
+Select the `phase-8-pro` branch to try Phase 8. The default `main` branch has the earlier release until these changes are merged.
 
 Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or newer with npm.
 
@@ -19,10 +19,10 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs 4188
+node serve.mjs 4192
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4188/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4192/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
 
@@ -39,10 +39,10 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs 4188
+node serve.mjs 4192
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4188/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4189` and visit [port 4189](http://127.0.0.1:4189/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4192/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4194` and visit [port 4194](http://127.0.0.1:4194/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -58,11 +58,54 @@ npm run dev
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-7.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-8.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try Phase 8
+
+### Run a batch
+
+1. On Home, press **B** or choose **Batch processing**. Choose **Try two samples** or add several PDFs.
+2. Select **Rotate pages**. Leave the page box blank for all pages and keep **90° right**. Select **Run batch**.
+3. Preview the first result and download it. To save all successful results together, choose **Prepare ZIP**, then **Download ZIP**. The numbers in the archive keep same-name files separate.
+4. To try a second tool, preview one result and select **Continue with another tool**. Choose **Compress PDF** and open it. Check the page orientation before compressing.
+
+The seven operations are **Compress PDF**, **Rotate pages**, **Extract pages**, **Remove pages**, **Extract text**, **Searchable OCR** and **Make scanned PDF**. One set of options applies to every file. A page range must be valid for each individual PDF. The queue processes one document at a time. A failed file gets its own message. **Cancel** keeps completed work and **Retry unfinished files** retries the rest. Download completed files before changing tools. Try smaller groups if large outputs leave too little memory for a ZIP.
+
+### Keep working with one result
+
+- The result screen lets you download or continue immediately. The next tool gets its input in this tab, without reopening the download. Save any results you need before leaving.
+- For split PDFs, choose the part you want. With a batch, preview one result. Exported page images can go together into Images to PDF.
+- A protected result can go to Unlock. Enter the password again. A TXT result offers the original PDF. For the translated PDF, select **Preview PDF** first.
+- To keep the original handy, open it on Home. A handoff between tools leaves that Home document alone. Refreshing clears unsaved documents and edits.
+
+### Work offline and install
+
+1. Use the prebuilt ZIP or run the production build. Open the loopback address above in a normal browser window or use an HTTPS site. Development mode skips offline caching.
+2. Select the cloud button **Offline and install**. Wait for **PDF workspace** to show **Ready offline**. This saves the app, built-in example and common tools automatically.
+3. Choose **Save** for **English & Hindi OCR** if you need OCR, and **Hindi to English** if you need translation. Save both for scanned Hindi or automatic OCR fallback. Leave the page open while saving and use **Check saved files** before disconnecting. You can remove each optional pack independently.
+4. If offered, select **Install app**, or use your browser’s install menu. On iPhone, use Safari → Share → Add to Home Screen. Installation depends on the browser and device. You can also keep using a regular tab.
+5. Test with the sample after stopping the local server and reloading the same address. Restart the server if a file is missing. A different port, browser or profile has separate storage. Your browser may evict cached assets. When an update is ready, download your work and close all PixelForge tabs before reopening it.
+
+The ready-to-run ZIP includes all language files on disk. Saving the optional packs makes them available when the server is stopped. The offline cache accepts only the static app resources listed at build time. It never saves a user's PDF, password, signature or translation.
+
+### Find tools faster
+
+Select the star on a tool card or below a tool. **Favourites** lists your stars. **Recent** remembers the last eight different tools and has a clear button. These lists only store recognised tool names. Each tool has expandable **How to use** steps and an FAQ below the workspace.
+
+| Where | Keys | Action |
+| --- | --- | --- |
+| App | **?** or **Esc** | Show shortcuts or close a panel |
+| Home | **/** or **O** | Search or open a PDF |
+| Home | **B**, **F**, **R** | Open batch processing, favourites or recent tools |
+| Viewer | **←**, **→** | Change pages |
+| Viewer | **−**, **+**, **0** | Zoom out, zoom in or fit |
+| Editor | **Ctrl+Z**, **Ctrl+Shift+Z** | Undo or redo |
+
+Click outside text and number fields first. All new actions are also available by mouse or touch.
 
 ## Try Hindi to English
 
-1. Open [Hindi to English](http://127.0.0.1:4188/#/translate/hi-en) or choose it under Convert. Select **Try a sample** to open a two-page Hindi scan made in the browser.
+1. Open [Hindi to English](http://127.0.0.1:4192/#/translate/hi-en) or choose it under Convert. Select **Try a sample** to open a two-page Hindi scan made in the browser.
 2. Leave Pages blank to translate all pages. Choose **Automatic** and **Translate 2 pages**. A progress message and Cancel control appear. A phone may take considerably longer than a laptop.
 3. Compare the Hindi and English. Choose **View original** to see the scan. Use the page list to switch pages. The two boxes stack on narrow screens.
 4. On page 2, type **मैं आज घर जा रहा हूँ।** into the Hindi box. Choose **Translate this page again**. The English should now say something like “I'm going home today.” You can also edit the English directly. If you change the source again, confirm or update the English before export.
@@ -198,7 +241,7 @@ The automated tests use temporary pages with individual letters, widths and rota
 - Removing or extracting pages is **not secure redaction**. Linked objects or other hidden content may remain. Never rely on these tools to remove secrets.
 - Use **Unlock** with the correct password before editing a PDF that requires one. Some permission-protected files are unsupported.
 - Files are read locally. The reader can load large PDFs in sections. The writer needs enough memory for source files, output files and any ZIP. A very large job can exhaust the browser before an error can appear. Try smaller batches. No page quota or upload service is used.
-- Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
+- Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Local storage holds theme settings and favourite and recent tool names. A PDF opened on the home page stays available until you remove, replace or reload it. Leaving a tool clears its work unless you explicitly pass a result to another tool.
 - The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Seven Organise, six Edit, seven Convert and five Security tools have active links. Later phases are listed for planning.
 
 ## Folder guide
@@ -212,6 +255,9 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `src/pages/Home.jsx` | The headline, file area and catalogue |
 | `src/pages/Preview.jsx` | Page navigation, zoom, fit, rendering and download |
 | `src/App.jsx`, `src/main.jsx` | Router, document lifetime, theme and transitions |
+| `src/pro/Workspace.jsx`, `library.js`, `guides.js` | In-memory handoff, tool names, keyboard shortcuts and help |
+| `src/pro/Batch.jsx`, `queue.js`, `batch.js` | Batch options, sequential processing, retry, preview and ZIP download |
+| `src/pro/Offline.jsx`, `scripts/offline.mjs`, `scripts/worker-template.js` | Offline controls, list of static files and service worker |
 | `src/components/` | Header, theme panel, file chooser, catalogue and icons |
 | `src/data/tools.js` | Categories, tool descriptions, search terms and planned phases |
 | `src/lib/pdf.js` | File checks, local byte ranges, PDF.js workers and rendering |
@@ -240,7 +286,7 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `src/organise.css` | Responsive layout for the six page tools |
 | `src/lib/theme.js` | Default colours, contrast and saved preferences |
 | `src/index.css`, `src/reader.css` | Tailwind, glass surfaces, mobile layout and motion |
-| `public/` | Studio mark, two-page PDF example and dependency notices |
+| `public/` | App manifest, installation icons, studio mark, two-page PDF example and dependency notices |
 | `tests/` | Automated checks and a licence collection script |
 | `CHECKS.md` | Checks performed on this release and the limits of testing |
 | `dist/` | Ready-to-run copy created by Vite. Edit the source and rebuild to change it. |
@@ -262,6 +308,6 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | 4 · Included | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
 | 5 · Included | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
 | 6 · Included | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
-| 7 · Current | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
-| 8 · Pro touches | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
+| 7 · Included | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
+| 8 · Current | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
 | 9 · Launch | Physical phone and multi-browser checks, speed, privacy/about/contact pages, page titles and free hosting instructions for Cloudflare Pages or Netlify |

@@ -11,6 +11,7 @@ const address = 'http://' + host + ':' + port
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.json': 'application/json', '.onnx': 'application/octet-stream',
   '.gz': 'application/octet-stream', '.wasm': 'application/wasm', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
 }

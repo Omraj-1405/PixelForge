@@ -1,46 +1,47 @@
-# Phase 7 test report
+# Phase 8 checks
 
-**30 December 2026 · 100 passed, 0 failed, 0 skipped.** Production builds succeeded in the working copy and in a separate clean installation. The second build downloaded the six pinned public model files and produced 45 matching site assets, byte for byte.
+**30 December 2026 · 114 passed, 0 failed, 0 skipped.** The production build succeeded on Windows with Node.js 26.15.1 and npm 11.21.3. A separate folder with a fresh npm installation and the previously verified model files passed all 114 tests and produced the same 50 site files byte for byte. Both runs rechecked the public model digests.
 
-Based on the private Phase 6 source at `80a22b54c63e57dc6cfdeeb220beef65323384e1`. The release contains 97 project files and 45 generated site files. The source branch omits dependency folders, generated model and runtime directories, the runnable build, personal files and test downloads.
+The release contains 112 project files and 50 built site files. The service worker lists 34 core files (9.2 MB), six OCR files (16.2 MB) and nine translation files (138.2 MB). The worker itself is the remaining site file. The GitHub source excludes the generated site, model weights, installed packages and personal test files.
+
+Based on the private [Phase 7 snapshot](https://github.com/Omraj-1405/PixelForge/tree/4594ac50103b5bf139ffe1ea8874e941ab843171). The 97 Phase 7 source files were checked against the preceding release before changes. The previous [test report](https://github.com/Omraj-1405/PixelForge/blob/4594ac50103b5bf139ffe1ea8874e941ab843171/CHECKS.md) records the earlier results.
 
 ## Repeat the checks
 
-Use Node.js 24.13 or newer with npm. The verification machine ran Windows, Node.js 26.15.1, npm 11.21.3 and Vite 8.4.6. Open a terminal in the folder with package.json.
+From the folder with package.json, use Node.js 24.13 or newer and run the following commands. The first source setup needs the packages and translation assets. The prebuilt release ZIP only needs the final command.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
-node serve.mjs 4188
+node serve.mjs 4192
 ```
 
-Open [the translation screen](http://127.0.0.1:4188/#/translate/hi-en). To use the prebuilt ZIP, run only the last command from the extracted pixelforge folder. See [sample test steps](README.md#try-hindi-to-english) and [licences](LICENSES.md).
+Open [Home](http://127.0.0.1:4192/). The focused command for the new tests is `node --test tests/pro.test.mjs`. Full verification collects licences, checks model data, tests all phases, builds with Vite and generates the static offline list. The release packaging command `npm run bundle` reruns verification, writes an archive and reads its entries back. It refuses to overwrite an existing ZIP.
 
-## What was verified
+## Automated coverage
+
+All 14 new Phase 8 tests passed in the focused run. They cover the 25 tool guides and batch guide, clean tool-name storage, history, unavailable storage, compatible handoffs, keyboard guards, batch selection, continued work after a file error, cancellation, retry numbering, same-name files, the manifest, optional packs, an offline reload and cache ownership. An initial cache test used an incorrectly formed fixture. It now exercises an actual stale version and confirms that another app's cache stays untouched.
+
+A separate logic check covered 26 catalogue routes and 554 source and destination combinations. A simulated 40-item queue retried 10 errors and kept the original numbering. This check exercised routing and queue logic, separate from real PDF tests.
+
+## Browser checks on the production build
 
 | Check | Observed result |
 | --- | --- |
-| Regression suite | All 87 earlier tests passed with the catalogue count updated to include the new working route. |
-| 13 Phase 7 tests | Covered language and font detection, reading modes, long and mixed input, stale edits, empty pages, wrapping, Unicode fallback, model digests, runtime bytes, tool routing and real Hindi inference. |
-| Clean source | A separate npm ci install followed by npm run verify retrieved the model from the pinned revision. All 100 tests and the production build passed again. |
-| Browser translation | Opened the two-page image-only Hindi example in the production site. The local OCR readings reported 92% and 94% confidence. Automatic mode translated both pages. Forced OCR with only page 1 selected returned just that page. |
-| Corrections | The source edit blocked the old download. Retranslating page 2 produced “I'm going home today.” Editing the English to “I am going home today.” and declining a replacement preserved that correction. |
-| Selectable input | A searchable practice PDF from Phase 6 used its selectable Hindi layer, translated the first two lines and retained the English line. |
-| Recovery | An invalid page range disabled processing. Cancel followed by retry succeeded. The damaged practice PDF showed the damaged-file message and the next valid file opened. |
-| Actual downloads | Read back the browser TXT and PDF. Both identified the output as Machine translation and retained the first translation and second correction with source-page labels. No added app branding in the text. Both PDF pages rendered in PDF.js and Poppler. |
-| Responsive layout | Checked side-by-side editing and a 390 × 844 browser viewport. On the narrow view the boxes stacked, download controls worked, and the document width matched its visible width. |
-| Local serving | The server accepted GET and HEAD for the same-origin app, ONNX and WASM assets. POST returned 405. A request for package.json and an invalid model path returned 404. Remote model loading and browser model caching are disabled in the worker. |
+| Offline readiness | Cached the workspace and both language packs on a separate loopback port. Stopped that server, confirmed a direct request failed, then reloaded the working app from its browser cache. Removed the optional test packs after use. |
+| OCR and translation | Opened the two-page Hindi example while offline. OCR reported 92% confidence on the sample. Translation produced “India is a beautiful country. New Delhi is the capital of India.” This single example does not measure general accuracy. |
+| Favourites and history | A star survived reload. Recent tools showed Compress then Rotate in most-recent-first order and could be cleared. B, F, R and Escape worked. |
+| Batch | Ran all seven operations. Tested previews, single-page ranges, a broken file between valid PDFs, cancelling OCR and retrying unfinished work. Successful items stayed available. |
+| Download bytes | Reopened the downloaded batch ZIP independently with fflate and pdf-lib. Only entries numbered 001 and 003 were present. Their two pages each had rotations of 90° and 180° respectively. The separately downloaded rotated example had 90° on both pages. |
+| Continue with another tool | Downloaded a rotated PDF and then opened that result in Compress. Merged two inputs and sent the four-page PDF to Compress. Passed both page JPGs to Images to PDF and created a two-page PDF. |
+| Narrow layout | At 390 × 844 CSS pixels in a desktop browser, tried the home page, merge, handoff and batch rotation. No horizontal page overflow appeared in these checks. |
 
-## Issues fixed during checks
+## Limits
 
-The first browser run showed the page list in the action label. It now displays the page count. The Hindi OCR engine inserted a zero-width joiner in दिल्ली, which changed the model's output. The translation input now strips joiners between Hindi characters while keeping the displayed source intact. The rerun returned “New Delhi is the capital of India.” Regression tests cover both cases.
+- The narrow-window check is an emulation. Physical phones, native OS installation and a multi-browser matrix remain unverified.
+- The optional resources need sufficient browser storage. A cleared site, changed browser profile or different address can require a new cache. Use both language packs for offline scanned Hindi.
+- Large batches keep completed results in memory. Saving smaller groups reduces peak memory. The archive contains successful outputs only.
+- PDF edits can affect digital signatures. Keep the source. OCR and machine translation need human review. The existing Marian tokenizer may give inaccurate results. These tests cover examples and do not certify all documents or browsers.
+- No document data goes into the tool history. The service worker only caches matching build assets and ignores form submissions, unknown URLs, queries and other sites. A static example PDF ships with the site.
 
-## Limits and warnings
-
-These tests used sample documents and a Chromium-based browser. They do not measure general translation accuracy, confirm low-memory behaviour on a real phone or cover Safari and Firefox. Review the English, especially names and numbers. PDF export uses an English font. UTF-8 TXT accepts additional characters. Complicated page layouts are reflowed as text.
-
-Transformers.js warns about the Marian fast tokenizer and possible inaccuracies. Vite reports externalised Node-only imports in the existing qpdf dependency. npm reported an environment proxy setting and a deprecated transitive boolean package. Poppler reported two missing display fonts on the test machine while rendering both English pages correctly. None of these stopped the checks.
-
-## Earlier release evidence
-
-The previous release's detailed manual checks remain in [Phase 6 CHECKS.md](https://github.com/Omraj-1405/PixelForge/blob/80a22b54c63e57dc6cfdeeb220beef65323384e1/CHECKS.md). Those manual tests are separate from this phase's browser tests.
+Vite reported externalised Node-only imports from qpdf-wasm. npm warned about the environment's proxy setting and a deprecated transitive boolean package. The Marian tokenizer warning remains. Neither build stopped on these warnings.
