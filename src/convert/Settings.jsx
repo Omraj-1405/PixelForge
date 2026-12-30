@@ -22,8 +22,8 @@ export default function Settings({ id, pages, range, setRange, options, update, 
   const notes = {
     image: 'Each image includes the visible page on a white background. Higher resolutions need more memory.',
     photo: 'Each picture fits on one page without cropping. Check the PDF preview before sharing.',
-    text: 'Text order can vary in columns and tables. Scans need OCR, planned for Phase 6.',
-    compress: 'Selectable text stays text. Compression can invalidate digital signatures. Keep the original.'
+    text: 'Text order can vary in columns and tables. Use OCR for scans.',
+    compress: options.target ? 'If normal compression cannot reach your target, an image-only PDF will be tried. Selectable text, forms and links may be lost. Check readability.' : 'Selectable text stays text. Compression can invalidate digital signatures. Keep the original.'
   }
   return <aside className="options glass" aria-label="Conversion options">
     <h2>Options</h2>
@@ -47,6 +47,10 @@ export default function Settings({ id, pages, range, setRange, options, update, 
         <Choices title="Compression level" values={Object.keys(presets)} selected={level}
           onChange={level => update({ level })}/>
         <p>{presets[level].hint} If the result grows, we keep the original.</p>
+        <label>Optional maximum KB
+          <input type="number" min="1" placeholder="No target" value={options.target||''} onChange={e=>update({target:Number(e.target.value)})}/>
+        </label>
+        <div className="x-filter">{[100,200,500,1024].map(k=><button key={k} aria-pressed={options.target===k} onClick={()=>update({target:k})}>{k} KB</button>)}</div>
       </>}
       {id === 'photo' && <>
         <Choices title="Page size" values={['A4', 'Letter', 'Original']} selected={paper} onChange={paper => update({ paper })}/>

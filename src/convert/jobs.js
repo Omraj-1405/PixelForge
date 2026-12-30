@@ -158,8 +158,30 @@ export async function convert(id, sources, numbers, options, signal, progress) {
     return { files: [pdf(bytes, '-images')] }
   }
   if (id === 'compress') {
+    if(options.target && !(options.target>=1&&Number.isFinite(options.target)))throw Error('Choose a valid target in KB.')
     const bytes = await workerJob('compress', [first.file], options, signal, progress)
     const file = bytes ? pdf(bytes, '-compressed') : first.file
+    const target=options.target*1024
+    if(target&&file.size>target){
+      const {PDFDocument}=await import('pdf-lib')
+      for(const [dpi,quality] of [[144,82],[110,65],[86,52],[72,42],[54,36],[40,25]]){
+        const doc=await PDFDocument.create()
+        let size=0
+        for(let n=1;n<=first.count;n++){
+          progress('Fitting '+options.target+' KB · '+dpi+' dpi · page '+n+' of '+first.count)
+          const page=await first.doc.getPage(n),{width,height}=page.getViewport({scale:1})
+          const pic=await raster(page,first.name,first.count,{dpi,format:'JPG',quality},signal)
+          page.cleanup()
+          size+=pic.file.size
+          if(size>target)break
+          doc.addPage([width,height]).drawImage(await doc.embedJpg(await pic.file.arrayBuffer()),{x:0,y:0,width,height})
+        }
+        if(size>target)continue
+        const result=pdf(await doc.save(),'-image-only')
+        if(result.size<=target)return {files:[result],before:first.file.size,level:'Image only · '+dpi+' dpi'}
+      }
+      throw Error('This PDF cannot fit the requested size at the available resolutions. Raise the target or split it first.')
+    }
     return { files: [file], unchanged: !bytes, before: first.file.size, level: options.level }
   }
   const pages = await readPages(first, numbers, options, id === 'text', signal, progress)

@@ -30,7 +30,7 @@ export default function Convert({ tool, initial, initialImages }) {
   const active = useRef(null)
   const owned = useRef([])
   const [sources, setSources] = useState(() => !photos && initial ? [initial] : [])
-  const [options, setOptions] = useState(defaults)
+  const [options, setOptions] = useState(()=>({...defaults,target:Number(new URLSearchParams(location.search).get('kb'))||0}))
   const [range, setRange] = useState(() => compactRange(pageList(sources[0]?.count || 0)))
   const [dragging, setDragging] = useState(false)
   const [busy, setBusy] = useState('')
