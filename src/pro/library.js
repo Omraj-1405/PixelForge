@@ -1,9 +1,10 @@
+import {additions} from '../suite/catalog.js'
 import {tools, toolPath} from '../data/tools.js'
 
 export const bookKey='pixelforge.tools.v1'
 export const batchTool={icon:'batch',name:'Batch processing',color:'violet'}
-export const catalog=[...tools,batchTool]
-export const pathFor=tool=>tool.icon==='batch'?'/batch':toolPath(tool)
+export const catalog=[...tools,...additions,batchTool]
+export const pathFor=tool=>tool.icon==='batch'?'/batch':tool.path || toolPath(tool)
 export const currentTool=path=>catalog.find(tool=>pathFor(tool)===path)
 
 // Only catalogue names are allowed in these two arrays. Never persist user data.

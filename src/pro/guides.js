@@ -1,5 +1,21 @@
+import {additions} from '../suite/catalog.js'
+const instructions={
+  clean:'Paint over a small mark you have permission to remove. Adjust the brush or undo the last stroke.',
+  background:'Choose a portrait cutout or sample the background colour. Review hair and edges at full size.',
+  increase:'Choose an exact size or a range above the original. The extra bytes do not increase image detail.',
+  passport:'Choose the required dimensions, adjust the framing and check the rules for your application.',
+  word:'Check each page of text, especially OCR, before exporting. Complex layouts may change.',
+  sheet:'Choose the worksheet or separator and check the header and column widths.',
+  workflow:'Add steps in file order. Save a recipe to reuse it. Passwords stay out of exported recipes.',
+  qr:'Enter content to create a code, or scan a picture. Inspect decoded links before opening.',
+  info:'Check the detected format and embedded details. The report does not certify authenticity.'
+}
 // One set of practical steps and one common question for each working tool.
 export const guides={
+  ...Object.fromEntries(additions.map(t=>[t.icon,[
+    [t.icon==='qr'?'Choose Generate or Scan.':'Choose a file on this device.',instructions[t.icon]||t.line+'. Review the settings before processing.','Review the result and download a copy before leaving.'],
+    'Does this change the original?', 'No. PixelForge works on a copy in this tab. '+(instructions[t.icon]||'Keep the original and verify the output before sharing.')
+  ]])),
   merge:[['Add at least two PDFs.','Drag files into order or use the arrow buttons.','Choose Preview result and check the joins before downloading.'],
     'Will my originals change?','No. The combined PDF is a new file. Keep your originals, especially if they contain forms or signatures.'],
   split:[['Open a PDF and select a split method.','For custom ranges, enter groups like 1-3, 4-6.','Preview each part and download it individually or as a ZIP.'],
