@@ -10,3 +10,10 @@ coverage/
 Thumbs.db
 public/models/
 public/runtime/
+.openai/
+.vercel/
+.netlify/
+.npmrc
+*.key
+*.pem
+*.pfx

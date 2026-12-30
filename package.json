@@ -1,7 +1,7 @@
 {
   "name": "pixelforge",
   "private": true,
-  "version": "9.0.0",
+  "version": "10.0.0",
   "type": "module",
   "engines": {
     "node": ">=24.13.0"
@@ -11,7 +11,7 @@
     "build": "vite build && node scripts/launch.mjs && node scripts/offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "start": "node serve.mjs",
-    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs tests/security.test.mjs tests/special.test.mjs tests/translation.test.mjs tests/pro.test.mjs tests/launch.test.mjs",
+    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs tests/security.test.mjs tests/special.test.mjs tests/translation.test.mjs tests/pro.test.mjs tests/launch.test.mjs tests/suite.test.mjs",
     "verify": "node tests/collect-notices.mjs && npm test && npm run build && node scripts/check-launch.mjs",
     "bundle": "npm run verify && node scripts/package.mjs",
     "models": "node scripts/prepare-translation.mjs",
@@ -24,17 +24,23 @@
     "@fontsource-variable/inter": "5.2.8",
     "@fontsource/noto-sans-devanagari": "6.0.0",
     "@huggingface/transformers": "3.8.1",
+    "@jsquash/avif": "2.1.1",
+    "@mediapipe/selfie_segmentation": "0.1.1675465747",
     "@pdf-lib/standard-fonts": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/hin": "1.0.0",
     "fflate": "0.8.2",
     "framer-motion": "12.43.0",
+    "gifenc": "1.0.3",
+    "jsqr": "1.4.0",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
+    "qrcode-generator": "2.0.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "7.18.8",
-    "tesseract.js": "7.0.0"
+    "tesseract.js": "7.0.0",
+    "utif": "3.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
@@ -44,5 +50,14 @@
     "tailwindcss": "4.3.5",
     "vite": "8.4.6"
   },
-  "description": "PixelForge - Private browser PDF tools with offline use, batches and connected workflows"
+  "description": "Browser-based PDF, image and document tools with Hindi OCR, Cyber Café and reusable workflows",
+  "homepage": "https://pixelforge-pdf.newcrust512.chatgpt.site/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Omraj-1405/PixelForge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Omraj-1405/PixelForge/issues"
+  },
+  "license": "UNLICENSED"
 }

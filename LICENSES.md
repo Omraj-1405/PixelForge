@@ -2,7 +2,7 @@
 
 The names below refer to the third-party projects and assets. They do not change the ownership of the PDFs you open. Keep the applicable licence notices with redistributed builds. Run `node tests/collect-notices.mjs` after installation to generate `public/THIRD-PARTY-NOTICES.txt`. Rebuild to include the notices in `dist/`.
 
-## Included through Phase 9
+## Core dependencies
 
 | Component | Version | Licence | Use |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ This software is based in part on the work of the Independent JPEG Group. The qp
 
 The PDF helper @pdf-lib/upng is MIT. Pako is provided under MIT and Zlib. The helper packages cookie, set-cookie-parser, js-tokens, loose-envify, motion-dom, motion-utils and scheduler are MIT. PixelForge does not set cookies. The tslib package is 0BSD. See the notices for their exact versions. The lockfile lists the other build-time and platform-specific dependencies with their declared licences. Node.js is a separate prerequisite, with its own [MIT and bundled third-party notices](https://github.com/nodejs/node/blob/main/LICENSE).
 
-The existing PixelForge Studio mark is reused from the local project. The interface icons, folder illustration and both sample documents were made for this project. The practice label layouts and the scan example also come from this project. No translation model is bundled.
+The existing PixelForge Studio mark is reused from the local project. The interface icons, folder illustration and both sample documents were made for this project. The practice label layouts and the scan example also come from this project. The GitHub source excludes model weights. Setup prepares the local model described below.
 
 ## OCR in Phase 6
 
@@ -62,3 +62,7 @@ Phase 8 adds no npm dependency, external service or model. Installation, offline
 ## Static hosting in Phase 9
 
 This release adds no npm dependency, model, paid service or third-party font. Routing uses the existing React Router package. Build checks use Node.js built-ins. The OPUS-MT weights are partitioned for transfer and checked against the same six pinned file digests. The model provenance and qualifications above still apply. Retain the bundled third-party notices when hosting or redistributing the app.
+
+## Image, document and café update
+
+The new browser modules use qrcode-generator (MIT), jsQR (Apache-2.0), UTIF.js (MIT), gifenc (MIT), @jsquash/avif (Apache-2.0) and Google's @mediapipe/selfie_segmentation distribution (Apache-2.0 package, including its supplied portrait models). Models run locally. No external inference service is called. The package declares its licence for the distribution and supplies no separate model licence file. DOCX and XLSX parsing and the generated OOXML package use fflate (MIT). QR Code is a registered trademark of DENSO WAVE INCORPORATED. The REA CLI (MIT) is a separate development tool and is excluded from the site.

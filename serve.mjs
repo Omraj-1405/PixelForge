@@ -11,6 +11,7 @@ const host = '127.0.0.1'
 const address = 'http://' + host + ':' + port
 const mime = {
   '.bin':'application/octet-stream', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
+  '.data':'application/octet-stream','.tflite':'application/octet-stream','.binarypb':'application/octet-stream',
   '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.json': 'application/json', '.onnx': 'application/octet-stream',
@@ -25,7 +26,7 @@ const server = http.createServer(async (req, res) => {
     const route = pageFor(path)
     const name = path==='/preview' || route?.path==='/' ? 'index.html'
       : route ? route.path.slice(1)+'.html' : path.slice(1)
-    if (!/^((?:assets|ocr|runtime|organise|edit|security|convert|special|translate|models\/hi-en(?:\/onnx)?)\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
+    if (!/^((?:assets|portrait|tools|hi|ocr|runtime|organise|edit|security|convert|special|translate|models\/hi-en(?:\/onnx)?)\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
       return res.writeHead(404).end()
     }
     const file = await readFile(join(base, name))
@@ -36,7 +37,7 @@ const server = http.createServer(async (req, res) => {
       'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'Content-Security-Policy': [
         "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:", "worker-src 'self' blob:", "font-src 'self' data: blob:",
+        "media-src 'self' blob:", "img-src 'self' data: blob:", "worker-src 'self' blob:", "font-src 'self' data: blob:",
         "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"
       ].join('; ')
     })

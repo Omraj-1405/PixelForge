@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 296" width="1200" height="296" role="img" aria-labelledby="title">
+<title id="title">PixelForge Studio — PDF, image and document tools in your browser</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.6"><stop stop-color="#111634"/><stop offset=".65" stop-color="#282153"/><stop offset="1" stop-color="#4332a0"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#9b6cff" stop-opacity=".7"/><stop offset="1" stop-color="#7950ff" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#d6cffa" opacity=".32"/></pattern>
+  <clipPath id="bounds"><rect width="1200" height="296" rx="26"/></clipPath>
+</defs>
+<g clip-path="url(#bounds)" font-family="Inter,Segoe UI,Arial,sans-serif">
+  <rect width="1200" height="296" fill="url(#bg)"/>
+  <ellipse cx="939" cy="160" rx="385" ry="320" fill="url(#glow)"/>
+  <rect x="695" width="505" height="296" fill="url(#dots)"/>
+  <svg x="67" y="52" width="70" height="70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><defs><linearGradient id="a" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#7756ff"/><stop offset="1" stop-color="#be9aff"/></linearGradient></defs><path fill="url(#a)" d="M3 10.5 17 2q1-.6 2 0l14 8.5-8.6 5.2-6.4-3.9-15 9z"/><path fill="#8c70ff" d="m3 24 15-9 6.4 4L33 13.7v9.9l-8.6 5.1-6.4-3.8L3 34z"/><path fill="#5a42eb" d="m24.4 19 8.6-5.3v9.9l-8.6 5.1z"/></svg>
+
+  <text x="151" y="110" font-size="61" font-weight="700" letter-spacing="-2.8" fill="white">PixelForge <tspan fill="#b3a4ff" font-weight="400">Studio</tspan></text>
+  <text x="73" y="169" font-size="27" fill="#e9e6ff">PDF, image and document tools in your browser.</text>
+  <g transform="translate(74 205)"><circle cx="6" cy="6" r="5" fill="#65e2c0"/><text x="24" y="12" font-weight="600" font-size="16" letter-spacing="2" fill="#adf2e1">LOCAL PROCESSING</text><text x="260" y="12" font-size="16" letter-spacing="2" fill="#c7baff">44 TOOLS</text></g>
+  <g transform="translate(820 62) rotate(-14 70 84)"><rect width="135" height="170" rx="17" fill="#ffb4cc"/><path d="M20 28h58M20 45h92M20 62h62" stroke="#df517e" stroke-width="6" stroke-linecap="round"/><text x="18" y="146" fill="#962758" font-size="28" font-weight="700">PDF</text></g>
+  <g transform="translate(976 59) rotate(14 70 84)"><rect width="135" height="170" rx="17" fill="#abf2e1"/><circle cx="99" cy="42" r="13" fill="#31b39b"/><path d="M14 122 62 55 86 87 103 71 124 112V143H14Z" fill="#209882"/></g>
+  <g transform="translate(900 59) rotate(1 70 84)"><rect width="139" height="179" rx="17" fill="#fcfaff"/><rect x="18" y="24" width="50" height="13" rx="6" fill="#7855ee"/><path d="M21 61h95M21 80h95M21 99h59" stroke="#c9c2ed" stroke-width="7" stroke-linecap="round"/><path d="M17 148q18-3 30-21c21-30-29 57 16 13q8-9 8 4c4 9 18-7 34-3" stroke="#7555ee" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+</g>
+</svg>
