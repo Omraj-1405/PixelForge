@@ -173,7 +173,7 @@ export default function Translate({tool,initial,initialPage,requestUnlock}) {
       {result?<Result result={result} onEdit={()=>{setResult(null);window.scrollTo(0,0)}}>
         <div className="sec-checked tr-row"><div><h2>Machine translation</h2><p>Hindi to English · Check the final text below.</p></div>
           <Download file={textFile}>Download TXT</Download></div></Result>:
-      rows.length?<Review {...{rows,setRows,doc:info.doc,repeat,create,textFile}} again={()=>{setRows([]);setError('')}}/>:
+      rows.length?<Review sourceFile={info.file} {...{rows,setRows,doc:info.doc,repeat,create,textFile}} again={()=>{setRows([]);setError('')}}/>:
       info?<Options {...{info,page,setPage,mode,setMode,range,setRange,start}}/>:
       <div className={'drop glass'+(drag?' dragging':'')}
         onDragOver={e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();setDrag(true)}}}

@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { PageControl, Sheet } from '../pages/Preview'
 import Icon from '../components/Icon'
+import { Continue } from '../pro/Workspace'
 import { Download } from '../components/Result'
 import { ready, statusFor, hasHindi, brokenMap } from './language'
 
-export default function Review({rows,setRows,doc,repeat,again,create,textFile}) {
+export default function Review({rows,setRows,doc,repeat,again,create,textFile,sourceFile}) {
   const [index,select]=useState(0)
   const [show,showPage]=useState(false)
   const [confirm,ask]=useState('')
@@ -78,6 +79,7 @@ export default function Review({rows,setRows,doc,repeat,again,create,textFile}) 
     <div className="tr-row tr-foot">
       <span className="sec-badge" role="status">{complete?'Ready for export':'Check the page list before export'}</span>
       {complete && <div className="tr-actions"><Download file={textFile}>Download TXT</Download>
+        <Continue file={sourceFile} original/>
         <button className="primary" onClick={create}><Icon name="eye" size={18}/>Preview PDF</button></div>}
     </div>
   </section>
