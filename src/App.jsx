@@ -1,19 +1,24 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Workspace, useTools, Guide, Panels } from './pro/Workspace'
-import Batch from './pro/Batch.jsx'
+import { links, updateHead } from './site/pages'
+import { Footer, LoadError } from './site/Frame'
 import Header from './components/Header'
 import Home from './pages/Home'
-import Preview from './pages/Preview'
-import Organise from './pages/Organise'
-import Convert from './convert/Convert'
-import Editor from './edit/Editor'
-import Special from './special/Special'
-import Translate from './translate/Translate'
-import Security from './security/Security'
 import { tools, toolPath } from './data/tools'
 import { readTheme, saveTheme, themeValues } from './lib/theme'
+
+// Load a tool only when someone visits it. The offline pack includes every route.
+const Batch = lazy(()=>import('./pro/Batch.jsx'))
+const SitePage = lazy(()=>import('./site/SitePage'))
+const Preview = lazy(()=>import('./pages/Preview'))
+const Organise = lazy(()=>import('./pages/Organise'))
+const Convert = lazy(()=>import('./convert/Convert'))
+const Editor = lazy(()=>import('./edit/Editor'))
+const Special = lazy(()=>import('./special/Special'))
+const Translate = lazy(()=>import('./translate/Translate'))
+const Security = lazy(()=>import('./security/Security'))
 
 export default function App() {
   const [documentInfo, setDocument] = useState(null)
@@ -61,9 +66,7 @@ export default function App() {
 
   // Switch routes without putting file contents or names into the address.
   useLayoutEffect(() => {
-    const tool = workspace.tool
-    document.title = tool ? tool.name + ' — PixelForge' :
-      location.pathname === '/preview' ? 'PDF preview — PixelForge' : 'PixelForge — PDF workspace'
+    updateHead(location.pathname)
     if (lastPage.current !== location.pathname) {
       window.scrollTo(0, 0)
       main.current.focus({ preventScroll: true })
@@ -108,7 +111,10 @@ export default function App() {
           initial={reduced ? false : { opacity: 0.4, y: 9, filter: 'blur(5px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: reduced ? 0 : 0.24, ease: 'easeOut' }}>
+          <LoadError>
+          <Suspense fallback={<div role="status" className="launch-wait">Opening PixelForge…</div>}>
           <Routes>
+            {links.map(item=><Route key={item.path} path={item.path} element={<SitePage page={item}/>}/>)}
             <Route path="/" element={
               <Home preview={documentInfo} replaceDocument={replaceDocument}
                 filters={{ query, setQuery, category, select }} requestUnlock={requestUnlock}/>
@@ -130,8 +136,11 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace/>}/>
           </Routes>
           <Guide/>
+          </Suspense>
+          </LoadError>
         </motion.div>
       </main>
+      <Footer/>
       <Panels/>
       </Workspace.Provider>
     </div>
