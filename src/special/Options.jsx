@@ -49,18 +49,27 @@ function Cuts({opts,update}) {
           {id==='1x1'?'One label':x+' across × '+y+' down · '+(x*y)+' labels'}</option>)}
       </select>
     </label>
+    <label>Sort by
+      <select value={opts.sort||'File order'} onChange={e=>update({sort:e.target.value})}>
+        {['File order','SKU','Order ID','AWB','ASIN','PIN code'].map(text=><option key={text}>{text}</option>)}
+      </select>
+    </label>
+    <small>Sorting uses readable text. Unmatched labels come last.</small>
     <label>Paper size
-      <select value={opts.stock} onChange={e=>update({stock:e.target.value})}>
+      <select value={opts.stock} onChange={e=>update({stock:e.target.value,bundle:"combined"})}>
         <option value="actual">Keep cropped size</option>
         <option value="4x6">4 × 6 in · Portrait</option>
         <option value="6x4">6 × 4 in · Landscape</option>
+        <option value="a4">A4 · One label</option>
+        <option value="a42">A4 · Two labels</option>
+        <option value="a44">A4 · Four labels</option>
         <option value="a6">A6 · 105 × 148 mm</option>
       </select>
     </label>
     <label>Save as
       <select value={opts.bundle} onChange={e=>update({bundle:e.target.value})}>
         <option value="combined">One PDF for all labels</option>
-        <option value="zip">Separate PDFs in a ZIP</option>
+        <option disabled={["a42","a44"].includes(opts.stock)} value="zip">Separate PDFs in a ZIP</option>
       </select>
     </label>
   </>
@@ -92,7 +101,8 @@ function Scan({opts,update}) {
     <label className="pf-slider">Grain <output>{opts.grain}</output>
       <input type="range" aria-label="Grain" min="0" max="50" value={opts.grain} onChange={e=>update({grain:Number(e.target.value)})}/>
     </label>
-    <label className="sec-check"><input type="checkbox" checked={opts.grey} onChange={e=>update({grey:e.target.checked})}/>Greyscale</label>
+    <label className="sec-check"><input type="checkbox" checked={opts.grey} onChange={e=>update({grey:e.target.checked,bw:false})}/>Greyscale</label>
+    <label className="sec-check"><input type="checkbox" checked={!!opts.bw} onChange={e=>update({bw:e.target.checked,grey:true})}/>Black and white</label>
     <p>Pages shrink slightly when tilted so nothing is cut off. Set both sliders to zero for a clean, flat copy.</p>
   </>
 }

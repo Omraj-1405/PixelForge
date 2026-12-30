@@ -21,7 +21,7 @@ function pixels(doc, {width,height,rgba}, grey) {
 
 // Tesseract makes an invisible Unicode PDF layer. Reuse its word positions
 // and scale them to our original page in points, independently of render DPI.
-async function append(doc, kind, opts, image, ocr, pageNumber) {
+async function append(doc, kind, opts, image, ocr, pageNumber,position) {
   const scan = kind==='scan'
   if (scan) texture(image.rgba,opts,pageNumber)
   const tilt = scan ? opts.tilt : 0
@@ -36,6 +36,11 @@ async function append(doc, kind, opts, image, ocr, pageNumber) {
     const {width,height}=page.getSize()
     page.scaleContent(box.w/width,box.h/height)
     page.setSize(box.w,box.h)
+  } else if (kind==='crop' && ['a42','a44'].includes(opts.stock)) {
+    const count=opts.stock==='a42'?2:4,slot=position%count
+    page=slot?doc.getPages().at(-1):doc.addPage([595.28,841.89])
+    box.x+=12+(count===4?slot%2*297.64:0)
+    box.y+=12+(slot<count/2?420.945:0)
   } else page=doc.addPage([box.w,box.h])
 
   const imageRef = pixels(doc,image,scan && opts.grey)
@@ -61,7 +66,7 @@ export async function writer(kind, opts, total) {
       if (typeof ocr?.text!=='string') throw new Error('Missing recognition result.')
       readings.push({number,text:ocr.text.trim(),confidence:ocr.confidence})
     }
-    await append(doc,kind,opts,image,ocr,number)
+    await append(doc,kind,opts,image,ocr,number,next)
     next++
     if (separate) {
       const fileName = 'label-'+String(next).padStart(Math.max(3,String(total).length),'0')+'.pdf'

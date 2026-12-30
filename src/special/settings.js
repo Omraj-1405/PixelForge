@@ -44,7 +44,7 @@ export function regions({ area, grid }) {
 export function plan(kind, sources, opts) {
   if (!sources.length || (kind !== 'crop' && sources.length !== 1)) throw new Error('Check the number of PDFs.')
   if (!resolutions[kind]?.includes(opts.dpi)) throw new Error('Choose a supported resolution.')
-  if (kind === 'crop' && (!['actual','4x6','6x4','a6'].includes(opts.stock) ||
+  if (kind === 'crop' && (!['actual','4x6','6x4','a6','a4','a42','a44'].includes(opts.stock) ||
       !['combined','zip'].includes(opts.bundle))) throw new Error('Choose the paper size and download format.')
   if (kind === 'ocr' && (!['eng','hin','eng+hin'].includes(opts.language) ||
       !['3','6','11'].includes(opts.layout))) throw new Error('Choose the language and layout.')
@@ -65,7 +65,7 @@ export function plan(kind, sources, opts) {
 // Keep the whole image inside the paper, even after rotation.
 export function placement(width,height,stock='actual',tilt=0) {
   if (![width,height,tilt].every(Number.isFinite) || width<=0 || height<=0) throw new Error('Invalid page size.')
-  const papers = { actual:[width,height], '4x6':[288,432], '6x4':[432,288], a6:[105*72/25.4,148*72/25.4] }
+  const papers = { actual:[width,height], '4x6':[288,432], '6x4':[432,288], a4:[595.28,841.89],a42:[571.28,396.94],a44:[273.64,396.94],a6:[105*72/25.4,148*72/25.4] }
   if (!Object.hasOwn(papers,stock)) throw new Error('Choose a valid sheet size.')
   const [w,h] = papers[stock]
   const angle = tilt*Math.PI/180
@@ -76,7 +76,7 @@ export function placement(width,height,stock='actual',tilt=0) {
 }
 
 // The same seed gives the same grain every time you export a page.
-export function texture(rgba, {grey,grain}, page) {
+export function texture(rgba, {grey,grain,bw}, page) {
   let state = (page*2654435761)>>>0
   const random = () => {
     state = (Math.imul(1664525,state)+1013904223)>>>0
@@ -85,7 +85,7 @@ export function texture(rgba, {grey,grain}, page) {
   for (let i=0; i<rgba.length; i+=4) {
     const light = rgba[i]*0.299 + rgba[i+1]*0.587 + rgba[i+2]*0.114
     const delta = grain ? (random()+random()-1)*grain - grain*0.22 : 0
-    for (let ch=0; ch<3; ch++) rgba[i+ch] = (grey ? light : rgba[i+ch]) + delta
+    for (let ch=0; ch<3; ch++) rgba[i+ch] = bw ? (light+delta>152?255:0) : (grey ? light : rgba[i+ch]) + delta
   }
   return rgba
 }

@@ -63,6 +63,10 @@ export async function examples(signal) {
 
 export async function exportPDF(kind,sources,opts,signal,progress) {
   const list=plan(kind,sources,opts)
+  if(kind==='crop'&&opts.sort&&opts.sort!=='File order'){
+    const {sortLabels}=await import('../suite/labels')
+    await sortLabels(list,sources,opts.sort,signal,progress)
+  }
   const out=await job({task:'start',kind,opts,total:list.length},sources,list,signal,progress)
   if (out.empty) throw new Error('No readable text found. Try another language, higher resolution or a clearer upright scan.')
   const stem=fileStem(sources[0].name)

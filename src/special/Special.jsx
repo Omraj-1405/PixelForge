@@ -40,7 +40,7 @@ function Report({result,kind}) {
 }
 
 let fileId=0
-export default function Special({tool,initial,initialPage,requestUnlock}) {
+export default function Special({tool,initial,initialPage,requestUnlock,market}) {
   const kind=tool.icon, crop=kind==='crop'
   const [sources,setSources]=useState([])
   const [index,setIndex]=useState(0)
@@ -163,6 +163,12 @@ export default function Special({tool,initial,initialPage,requestUnlock}) {
     try {total=plan(kind,sources,opts).length}
     catch(err) {issue=err.message}
   }
+  const detectCut=()=>run('Finding label edges…',async signal=>{
+    const {detect}=await import('../suite/labels')
+    const area=await detect(info.doc,page,market,signal)
+    signal.throwIfAborted()
+    update({area,grid:'1x1'})
+  })
   const submit=()=>run('Preparing pages…',async(signal,progress)=>{
     const output=await exportPDF(kind,sources,opts,signal,progress)
     signal.throwIfAborted()
@@ -190,6 +196,10 @@ export default function Special({tool,initial,initialPage,requestUnlock}) {
         aria-label={crop?'PDF files':'PDF file'} onChange={e=>{open([...e.target.files]);e.target.value=''}}/>
       {result?<Result result={result} onEdit={()=>{setResult(null);window.scrollTo(0,0)}}>
         <Report {...{result,kind}}/></Result>:info?<>
+        {crop&&<div className="x-notice">
+          <button className="secondary" onClick={detectCut}>Find label edges</button>
+          <span>Use the current page as a template. Check the dashed outline, invoice cut and barcodes on every file.</span>
+          {market&&<Link to="/alltools?category=Utilities">Other sellers</Link>}</div>}
         <div className="sec-grid">
           <Source key={info.id} {...{info,kind,opts,page,setPage,update}}/>
           <Options {...{kind,opts,update,total,issue,submit}} batch={{sources,index,choose,discard,add,move}}/>
