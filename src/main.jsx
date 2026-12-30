@@ -16,6 +16,7 @@ import './reader.css'
 import './organise.css'
 import './pro/pro.css'
 import './site/frame.css'
+import './suite/suite.css'
 
 // Old saved links continue to open the right tool. Do not pass names or files in the URL.
 const base=siteRoot.pathname.replace(/\/$/,'')

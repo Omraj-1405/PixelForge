@@ -20,6 +20,12 @@ const Special = lazy(()=>import('./special/Special'))
 const Translate = lazy(()=>import('./translate/Translate'))
 const Security = lazy(()=>import('./security/Security'))
 
+const More = lazy(()=>import('./suite/More'))
+import Directory from './suite/Directory'
+const Extras = lazy(()=>import('./suite/Extras'))
+const Cafe = lazy(()=>import('./suite/Cafe'))
+import {additions, screens} from './suite/catalog'
+
 export default function App() {
   const [documentInfo, setDocument] = useState(null)
   const [lockedFile,setLockedFile] = useState(null)
@@ -103,10 +109,10 @@ export default function App() {
         event.preventDefault()
         main.current.focus()
         main.current.scrollIntoView({ block: 'start' })
-      }}>Skip to PDF workspace</a>
+      }}>Skip to workspace</a>
       <Workspace.Provider value={workspace}>
       <Header theme={theme} setTheme={setTheme} saved={saved}/>
-      <main className={'page mx-auto' + (location.pathname.startsWith('/edit/') ? ' wide-editor' : '')} tabIndex="-1" ref={main} id="main">
+      <main className={'page mx-auto' + (['/','/alltools','/cyber-cafe','/hi/tools'].includes(location.pathname)?' directory-page':'') + (location.pathname.startsWith('/edit/') ? ' wide-editor' : '')} tabIndex="-1" ref={main} id="main">
         <motion.div key={location.pathname}
           initial={reduced ? false : { opacity: 0.4, y: 9, filter: 'blur(5px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -119,6 +125,11 @@ export default function App() {
               <Home preview={documentInfo} replaceDocument={replaceDocument}
                 filters={{ query, setQuery, category, select }} requestUnlock={requestUnlock}/>
             }/>
+            <Route path="/alltools" element={<Directory/>}/>
+            <Route path="/hi/tools" element={<Directory hindi/>}/>
+            <Route path="/cyber-cafe" element={<Cafe/>}/>
+            {screens.slice(2).filter(s=>s.path!=='/hi/tools').map(s=><Route key={s.path} path={s.path} element={<Extras screen={s}/>}/>)}
+            {additions.map(t=><Route key={t.path} path={t.path} element={<More key={t.icon} tool={t} requestUnlock={requestUnlock}/>}/>)}
             <Route path="/preview" element={documentInfo ?
               <Preview info={documentInfo} page={page} setPage={setPage}
                 zoom={zoom} setZoom={setZoom} remove={() => replaceDocument(null)}/>
