@@ -1,17 +1,17 @@
 # PixelForge
 
-**Phase 6 · Shipping labels, searchable scans and paper effects**
+**Phase 7 · Hindi to English, with local OCR and editable translations**
 
-PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads, qpdf handles optimisation and protection, and Tesseract recognises printed English and Hindi. Processing runs on your device. The app only remembers theme preferences.
+PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads, qpdf handles optimisation and protection, Tesseract recognises printed English and Hindi, and OPUS-MT translates Hindi into English. Processing runs on your device. The app only remembers theme preferences.
 
 ## Start from GitHub
 
-Select the `phase-6-special` branch to try Phase 6. The default `main` branch has the earlier release until these changes are merged.
+Select the `phase-7-translation` branch to try Phase 7. The default `main` branch has the earlier release until these changes are merged.
 
 Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or newer with npm.
 
 ```sh
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm run dev
 ```
 
@@ -19,12 +19,14 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs 4186
+node serve.mjs 4188
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4186/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4188/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
+
+The first source run downloads approximately 116 MB of public model files from a pinned Hugging Face revision. The setup script checks all six SHA-256 digests. Source setup needs internet unless the files are present. The release ZIP already has the complete model. No PDF needs to be open during setup. The website requests its tools, model and fonts from the same site, and does not send documents or translations out for processing.
 
 ## How to use PixelForge
 
@@ -37,10 +39,10 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs 4186
+node serve.mjs 4188
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4186/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4187` and visit [port 4187](http://127.0.0.1:4187/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4188/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4189` and visit [port 4189](http://127.0.0.1:4189/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -49,14 +51,32 @@ Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over
 Use Command Prompt in the same folder. The first command installs packages using the lockfile and needs internet or a populated npm cache. Run one command at a time. If any command fails, stop and read the message.
 
 ```bat
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run dev
 ```
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-6.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-7.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try Hindi to English
+
+1. Open [Hindi to English](http://127.0.0.1:4188/#/translate/hi-en) or choose it under Convert. Select **Try a sample** to open a two-page Hindi scan made in the browser.
+2. Leave Pages blank to translate all pages. Choose **Automatic** and **Translate 2 pages**. A progress message and Cancel control appear. A phone may take considerably longer than a laptop.
+3. Compare the Hindi and English. Choose **View original** to see the scan. Use the page list to switch pages. The two boxes stack on narrow screens.
+4. On page 2, type **मैं आज घर जा रहा हूँ।** into the Hindi box. Choose **Translate this page again**. The English should now say something like “I'm going home today.” You can also edit the English directly. If you change the source again, confirm or update the English before export.
+5. Choose **Download TXT** or **Preview PDF → Download PDF**. Check that your corrections appear in the file. Both formats say **Machine translation** and identify the source pages. The PDF creates new pages as needed for long text.
+6. For a real PDF, choose **Close PDF** and open the file. To work on just a few pages, enter a selection such as `1, 3-5`. The order you enter determines output order.
+
+### Reading modes and limits
+
+- **Automatic** uses selectable Hindi text when possible. Missing, non-Hindi or visibly damaged text triggers a local Hindi and English OCR pass. Ordinary English lines are copied. OCR confidence describes the recognition of characters only.
+- **Always use Hindi OCR** is useful for PDFs that look correct but copy as meaningless letters. **Selectable text only** skips OCR. A page without usable text can be corrected manually. Empty pages are marked in multi-page exports.
+- The tool is for printed Hindi. Skewed photos, handwriting, old fonts, tables, mixed languages and complex columns can produce errors. Check names, dates, numbers and meaning. The model works on short passages and can miss context. This is a draft for review, with no claim of certified accuracy.
+- Both downloads use the corrected English column. Text flows into a new document with source-page labels. Original graphics and layout are omitted. For letters the English PDF font cannot represent, use UTF-8 TXT or correct the text before PDF export.
+- Use a recent browser with WebAssembly SIMD. The job needs extra memory beyond the model size. Close other tabs or try fewer pages if the browser struggles. Download your work before leaving the tool. It never saves document text to local storage.
+- For a source checkout, `npm run models` prepares `public/models/hi-en` and `public/runtime` before development, tests and builds. These generated folders are ignored by Git. For a prebuilt site, keep the entire `dist` folder together. The translation worker uses the same origin as the app and disables remote model loading. No login, token or translation server is needed.
 
 ## Try the Phase 6 tools
 
@@ -76,7 +96,7 @@ The same relative rectangle, grid and page range apply to every PDF in the batch
 1. Choose **Convert → OCR → Try a sample**. The app creates a two-page image-only scan locally. Leave the language on English. Select **Recognise text**.
 2. Expand **Check recognised text** and select a source page. Compare it with the preview. Save **Download TXT** for editable UTF-8 text or **Download PDF** for the scan with an invisible text layer.
 3. Open the saved PDF in a reader such as Edge and press Ctrl+F. Search for `Coastal` or `Seabirds`. You can also reopen it in **Text Extract**. The in-app PDF preview is a canvas and does not provide inline text selection.
-4. Try **Hindi** or **English + Hindi** for other printed scans. Start with Automatic, try One text block for simple paragraphs or Scattered words for short lines. OCR recognises the current language. Translation is planned for Phase 7.
+4. Try **Hindi** or **English + Hindi** for other printed scans. Start with Automatic, try One text block for simple paragraphs or Scattered words for short lines. OCR recognises the current language. Choose **Hindi to English** to translate a Hindi page.
 
 Recognition can miss, add or misread text. Check numbers, names and punctuation. Confidence is an estimate. Rotate sideways pages before starting. Blurry text, complex layouts, handwriting and small type are difficult. If a page yields no words, its image is kept and the tool points it out. If every page is empty the tool reports that instead of offering a searchable result. For a PDF with working selectable text, try Text Extract first.
 
@@ -179,12 +199,16 @@ The automated tests use temporary pages with individual letters, widths and rota
 - Use **Unlock** with the correct password before editing a PDF that requires one. Some permission-protected files are unsupported.
 - Files are read locally. The reader can load large PDFs in sections. The writer needs enough memory for source files, output files and any ZIP. A very large job can exhaust the browser before an error can appear. Try smaller batches. No page quota or upload service is used.
 - Thumbnails appear near the visible area. Browser workers handle PDF parsing, PDF generation, ZIP creation and compression. The browser draws each page and encodes the image locally. Only your theme is saved in local storage. A PDF opened on the home page stays available until you remove, replace or reload it. Files added inside a tool and unsaved results are released on leaving that tool.
-- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Seven Organise, six Edit, six Convert and five Security tools have active links. Later phases are listed for planning.
+- The canvas viewer has page labels and keyboard controls. There is no selectable, screen-reader text layer yet. Seven Organise, six Edit, seven Convert and five Security tools have active links. Later phases are listed for planning.
 
 ## Folder guide
 
 | Where | What it does |
 | --- | --- |
+| `src/translate/Translate.jsx`, `Review.jsx` | Open a PDF, select pages, correct both columns and preview the result |
+| `src/translate/client.js`, `language.js` | Extract text, decide when to use OCR and divide long text into parts |
+| `src/translate/translation.worker.js`, `output.js` | Run OPUS-MT and create the English PDF in a browser worker |
+| `scripts/prepare-translation.mjs`, `translation-files.mjs` | Copy the runtime, fetch missing public model data and verify each file |
 | `src/pages/Home.jsx` | The headline, file area and catalogue |
 | `src/pages/Preview.jsx` | Page navigation, zoom, fit, rendering and download |
 | `src/App.jsx`, `src/main.jsx` | Router, document lifetime, theme and transitions |
@@ -224,7 +248,7 @@ The automated tests use temporary pages with individual letters, widths and rota
 | `serve.mjs` | Small local server for the files in dist |
 | `index.html`, `vite.config.js` | HTML entry point and build settings |
 | `package.json`, `package-lock.json` | Commands and dependency versions |
-| `LICENSES.md` | Licences, links and proposed components for later phases |
+| `LICENSES.md` | Licences and provenance of the components and models |
 
 This repository contains the PDF workspace. The separate PixelForge Studio project retains the Photo, Design and Video code.
 
@@ -237,7 +261,7 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | 3 · Included | PDF to JPG/PNG with ZIP download, images to PDF, text extraction and three compression levels with before/after sizes |
 | 4 · Included | Text, images, signatures, forms, reliable existing-text edits, highlights, drawings, notes, stamps, watermarks, page numbers, headers, footers, undo and redo |
 | 5 · Included | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
-| 6 · Current | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
-| 7 · Hindi to English | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
+| 6 · Included | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
+| 7 · Current | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
 | 8 · Pro touches | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
 | 9 · Launch | Physical phone and multi-browser checks, speed, privacy/about/contact pages, page titles and free hosting instructions for Cloudflare Pages or Netlify |

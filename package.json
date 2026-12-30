@@ -1,7 +1,7 @@
 {
   "name": "pixelforge",
   "private": true,
-  "version": "6.0.0",
+  "version": "7.0.0",
   "type": "module",
   "engines": {
     "node": ">=24.13.0"
@@ -11,13 +11,19 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "start": "node serve.mjs",
-    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs tests/security.test.mjs tests/special.test.mjs",
+    "test": "node --test tests/home.test.mjs tests/organise.test.mjs tests/convert.test.mjs tests/edit.test.mjs tests/security.test.mjs tests/special.test.mjs tests/translation.test.mjs",
     "verify": "node tests/collect-notices.mjs && npm test && npm run build",
-    "bundle": "npm run verify && node scripts/package.mjs"
+    "bundle": "npm run verify && node scripts/package.mjs",
+    "models": "node scripts/prepare-translation.mjs",
+    "pretest": "npm run models",
+    "predev": "npm run models",
+    "prebuild": "npm run models"
   },
   "dependencies": {
     "@arshad-shah/qpdf-wasm": "0.1.0",
     "@fontsource-variable/inter": "5.2.8",
+    "@fontsource/noto-sans-devanagari": "6.0.0",
+    "@huggingface/transformers": "3.8.1",
     "@pdf-lib/standard-fonts": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/hin": "1.0.0",
@@ -38,5 +44,5 @@
     "tailwindcss": "4.3.5",
     "vite": "8.4.6"
   },
-  "description": "PixelForge · Local PDF tools, searchable OCR and batch label cropping"
+  "description": "PixelForge - Local PDF tools with Hindi OCR and offline Hindi to English translation"
 }

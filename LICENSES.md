@@ -2,12 +2,12 @@
 
 The names below refer to the third-party projects and assets. They do not change the ownership of the PDFs you open. Keep the applicable licence notices with redistributed builds. Run `node tests/collect-notices.mjs` after installation to generate `public/THIRD-PARTY-NOTICES.txt`. Rebuild to include the notices in `dist/`.
 
-## Included through Phase 6
+## Included through Phase 7
 
 | Component | Version | Licence | Use |
 | --- | --- | --- | --- |
 | [React and React DOM](https://github.com/facebook/react/blob/v18.3.1/LICENSE) | 18.3.1 | MIT | Page and controls |
-| [React Router and React Router DOM](https://github.com/remix-run/react-router/blob/main/LICENSE.md) | 7.18.8 | MIT | Browser navigation between home, viewer, Organise, Convert, Edit, Security and Phase 6 tools |
+| [React Router and React Router DOM](https://github.com/remix-run/react-router/blob/main/LICENSE.md) | 7.18.8 | MIT | Browser navigation between home, viewer, Organise, Convert, Edit, Security, special tools and translation |
 | [Vite](https://github.com/vitejs/vite/blob/v8.4.6/LICENSE.md) | 8.4.6 | MIT | Development and build |
 | [Tailwind CSS and @tailwindcss/vite](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/LICENSE) | 4.3.5 | MIT | Layout and styling |
 | [Framer Motion](https://github.com/motiondivision/motion/blob/main/LICENSE.md) | 12.43.0 | MIT | Transitions and reduced motion |
@@ -41,11 +41,16 @@ The Tesseract worker and core files are copied without modifications. The browse
 
 The OCR dependency tree also includes **MIT** packages bmp-js, is-url, node-fetch, opencollective-postinstall, regenerator-runtime, tr46, whatwg-url and zlibjs. **Apache-2.0** applies to idb-keyval and wasm-feature-detect. webidl-conversions is **BSD-2-Clause**. The build includes attribution for worker dependencies buffer and base64-js under **MIT**, and ieee754 under **BSD-3-Clause**. These last three are pinned as development dependencies for notice collection. The Node-only tr46 package declares MIT but omits a licence file and is excluded from browser output.
 
-## Proposed for later phases
+## Translation in Phase 7
 
-| Project or model | Licence | Intended role |
-| --- | --- | --- |
-| [Transformers.js](https://github.com/huggingface/transformers.js/blob/main/LICENSE) | Apache-2.0 | Local translation inference |
-| [Helsinki-NLP/opus-mt-hi-en](https://huggingface.co/Helsinki-NLP/opus-mt-hi-en) | Apache-2.0 per model card | Hindi-to-English machine translation |
+| Component | Version or source | Licence | Use |
+| --- | --- | --- | --- |
+| [Transformers.js](https://github.com/huggingface/transformers.js/tree/3.8.1) | @huggingface/transformers 3.8.1 | Apache-2.0 | OPUS-MT inference and tokenisation |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/tree/89f8206ba4f1c22c39e0297fb55272e8ce8cd7d0) | 1.22.0-dev.20250409-89f8206ba4 | MIT | Browser WebAssembly runtime shipped with Transformers.js |
+| [Noto Sans Devanagari](https://fontsource.org/fonts/noto-sans-devanagari) | @fontsource/noto-sans-devanagari 6.0.0 | SIL Open Font License 1.1 | Editable source and image-only example |
+| [Helsinki-NLP/opus-mt-hi-en](https://huggingface.co/Helsinki-NLP/opus-mt-hi-en) | OPUS-MT Hindi → English | Apache-2.0 per the original model card | Original translation model |
+| [Xenova/opus-mt-hi-en](https://huggingface.co/Xenova/opus-mt-hi-en/tree/99853100ed9d932987a6816e8cf7b1b6742a6116) | Revision 99853100ed9d932987a6816e8cf7b1b6742a6116 | Links to the Apache-2.0 base model, with no separate licence field on the conversion card | Quantised ONNX encoder and merged decoder, tokenizer and configuration |
 
-Before each phase, check the specific release, bundled WebAssembly dependencies, models, fonts and any converted weights. A model's licence does not guarantee compatibility with a browser inference library. Phase 7 still needs a tested browser-compatible conversion and a quality review. No additional package is installed just to fill a future tool card.
+The application uses six unchanged files from the specified conversion. Their sizes total about 116 MB. See [the model manifest](scripts/translation-files.mjs) for the exact paths and digests. The browser bundle and its two runtime assets come from the installed Transformers.js distribution. Node-based inference in tests uses ONNX Runtime Node (MIT). The browser uses WebAssembly.
+
+Microsoft's [licence](scripts/onnx-license.txt) and [third-party notices](scripts/onnx-notices.txt) are included from the ONNX Runtime Web commit above. The package lock and [combined notices](public/THIRD-PARTY-NOTICES.txt) record additional dependencies. The conversion card identifies the original project. The original licence and conversion metadata are reported separately so that the difference is visible before redistribution.

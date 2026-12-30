@@ -8,3 +8,5 @@ dist/
 !public/sample.pdf
 coverage/
 Thumbs.db
+public/models/
+public/runtime/
