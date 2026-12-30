@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Continue } from '../pro/Workspace'
 import Result, { Download } from '../components/Result'
 import { PageControl } from '../pages/Preview'
 import Icon from '../components/Icon'
@@ -34,7 +35,7 @@ function Picture({ page }) {
   return <div className="picture-preview">{url && <img src={url} alt={'Converted page ' + page.number}/>}</div>
 }
 
-function ExportPreview({ result, onEdit }) {
+function ExportPreview({ result, onEdit, original }) {
   const title = useRef(null)
   const [current, change] = useState(1)
   const [copyState, setCopy] = useState('')
@@ -71,6 +72,7 @@ function ExportPreview({ result, onEdit }) {
           {picture ? <Download key={current} file={picture.file}>Download {format}</Download> :
             <button className="secondary" onClick={copyText}>Copy text</button>}
           <Download file={file} primary>{zip ? 'Download ZIP' : 'Download TXT'}</Download>
+          {pages ? <Continue images={pages.map(p=>p.file)}/> : <Continue file={original} original/>}
         </div>
       </div>
       {picture ? <>
@@ -91,8 +93,8 @@ function ExportPreview({ result, onEdit }) {
   </section>
 }
 
-export default function Output({ result, onEdit }) {
-  if (!result.files) return <ExportPreview result={result} onEdit={onEdit}/>
+export default function Output({ result, onEdit, original }) {
+  if (!result.files) return <ExportPreview original={original} result={result} onEdit={onEdit}/>
   return <Result result={result} onEdit={onEdit}>
     {result.before && <Comparison result={result}/>}
   </Result>

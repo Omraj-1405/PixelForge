@@ -1,7 +1,7 @@
 import { friendlyError, previewFile } from '../lib/pdf.js'
 import { fileStem, imageKind, pageName, pageText, textResult } from './helpers.js'
 
-function workerJob(task, files, options, signal, progress) {
+export function workerJob(task, files, options, signal, progress) {
   signal.throwIfAborted()
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./convert.worker.js', import.meta.url), { type: 'module' })

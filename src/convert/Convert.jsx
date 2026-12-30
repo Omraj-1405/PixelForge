@@ -25,7 +25,7 @@ function release(source, initial) {
   else source.close().catch(() => {})
 }
 
-export default function Convert({ tool, initial }) {
+export default function Convert({ tool, initial, initialImages }) {
   const id = tool.icon, photos = id === 'photo'
   const picker = useRef(null)
   const active = useRef(null)
@@ -50,6 +50,7 @@ export default function Convert({ tool, initial }) {
 
   useEffect(() => () => {
     active.current?.abort()
+    active.current = null
     owned.current.forEach(item => release(item, initial))
     owned.current = []
   }, [initial])
@@ -120,6 +121,10 @@ export default function Convert({ tool, initial }) {
     })
   }
 
+  useEffect(() => {
+    if (photos && initialImages?.length) load(initialImages)
+  }, [initialImages])
+
   function build() {
     run('Starting conversion…', async (signal, progress) => {
       const output = await convert(id, sources, selection.numbers, options, signal, progress)
@@ -128,7 +133,7 @@ export default function Convert({ tool, initial }) {
     })
   }
 
-  if (result) return <Output result={result} onEdit={() => { setResult(null); window.scrollTo(0, 0) }}/>
+  if (result) return <Output original={first?.file} result={result} onEdit={() => { setResult(null); window.scrollTo(0, 0) }}/>
 
   const choose = () => picker.current.click()
   return <section className="organiser converter" aria-label={tool.name}>
