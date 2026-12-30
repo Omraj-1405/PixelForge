@@ -8,11 +8,18 @@ import { zipSync, unzipSync } from 'fflate'
 import { deepStrictEqual } from 'node:assert'
 
 const sources = [
+  ...readdirSync("src/suite").map(name=>"src/suite/"+name),
+  "tests/suite.test.mjs",
   ".gitignore",
   "CHECKS.md",
   "HOSTING.md",
   "LICENSES.md",
   "README.md",
+  "GUIDE.md",
+  "CHANGELOG.md",
+  "SECURITY.md",
+  "LICENSE",
+  "studio.svg",
   "index.html",
   "package-lock.json",
   "package.json",
@@ -145,6 +152,7 @@ for (const file of ['_headers','robots.txt', 'app.webmanifest', 'sw.js', 'icon-1
 for (const name of readdirSync('dist/assets').sort()) {
   if (/^[a-zA-Z0-9_.-]+\.(m?js|css|woff2|svg|wasm)$/.test(name)) include('dist/assets/' + name)
 }
+for(const name of readdirSync("dist/portrait"))include("dist/portrait/"+name)
 for (const file of Object.keys(ocrFiles)) include('dist/ocr/' + file)
 for (const file of Object.keys(modelFiles).flatMap(parts)) include('dist/models/hi-en/' + file)
 for (const file of runtimeFiles) include('dist/runtime/' + file)
@@ -157,7 +165,7 @@ function save(destination,files) {
   writeFileSync(destination,archive,{flag:'wx'})
   console.log('Wrote '+destination+' with '+Object.keys(files).length+' checked files.')
 }
-save('PixelForge-Phase-9.zip',entries)
+save('PixelForge-Studio.zip',entries)
 const prefix='pixelforge/dist/'
 const site=Object.entries(entries).filter(([name])=>name.startsWith(prefix))
-save('PixelForge-Cloudflare.zip',Object.fromEntries(site.map(([name,bytes])=>[name.slice(prefix.length),bytes])))
+save('PixelForge-Studio-Web.zip',Object.fromEntries(site.map(([name,bytes])=>[name.slice(prefix.length),bytes])))

@@ -12,7 +12,8 @@ for(const k of keys) for(const file of PACKS[k].list) known.set(address(file),k)
 function lookup(request) {
   if (request.method!=='GET') return null
   const url=new URL(request.url)
-  if (url.search) return null
+  if (url.search && request.mode!=='navigate') return null
+  url.search=''
   url.hash=''
   const file=url.href===address('preview')?scope:url.href
   return known.has(file)?{file,pack:known.get(file)}:null
@@ -47,7 +48,7 @@ async function prepare(pack,report) {
   }
   if(!await check(pack)) throw new Error('Incomplete offline files')
 }
-self.addEventListener('install',event=>event.waitUntil(prepare('app')))
+self.addEventListener('install',event=>event.waitUntil(prepare('app').then(()=>self.skipWaiting?.())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const keep=new Set(keys.map(cacheKey))
   for(const name of await caches.keys()) {
