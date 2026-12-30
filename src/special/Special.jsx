@@ -10,7 +10,6 @@ import { descriptions, defaultOptions, plan } from './settings'
 import { examples, exportPDF } from './client'
 import Source from './Source'
 import Options from './Options'
-import './special.css'
 
 function Report({result,kind}) {
   const [index,setIndex]=useState(0)

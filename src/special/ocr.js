@@ -1,3 +1,4 @@
+import {asset} from '../site/root.js'
 // Tesseract executes recognition in its own browser worker. Every path is
 // pinned to this site's local files, including the English and Hindi models.
 export function recognitionOptions(opts) {
@@ -7,7 +8,7 @@ export function recognitionOptions(opts) {
 export async function recognizer(opts,signal,progress) {
   const { default:Tesseract }=await import('tesseract.js')
   signal.throwIfAborted()
-  const root=new URL('./ocr/',document.baseURI).href
+  const root=asset('ocr/')
   const problem='The local OCR engine could not start. Check that the full build is present and reload the page.'
   let fail, worker, stopped=false, caption=''
   const failure=new Promise((_,reject)=>{fail=reject})
