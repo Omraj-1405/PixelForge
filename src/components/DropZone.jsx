@@ -1,3 +1,4 @@
+import {asset} from '../site/root.js'
 import React, { useRef, useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Icon from './Icon'
@@ -38,7 +39,7 @@ export default function DropZone({ preview, setPreview, requestUnlock }) {
 
   async function sample() {
     await read(async () => {
-      const response = await fetch('./sample.pdf')
+      const response = await fetch(asset('sample.pdf'))
       if (!response.ok) throw new Error('Sample unavailable. Please choose your own PDF.')
       return new File([await response.blob()], 'Coastal field notes.pdf', { type: 'application/pdf' })
     })

@@ -2,6 +2,9 @@ import React from 'react'
 
 // Small line icons share one stroke style. Buttons supply the accessible name.
 const lines = {
+  duplicate:'M9 9h12v12H9zM15 6V3H3v12h3',
+  external:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
+  contact:'M20 16a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8q0 1-1 2M7 9h10M7 13h6',
   star: 'M12 2.5l3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.6l-5-4.9 6.9-1z',
   recent: 'M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2',
   batch: 'm12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',

@@ -1,3 +1,4 @@
+import {asset} from '../site/root'
 import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
@@ -41,7 +42,7 @@ export default function Header({ theme, setTheme, saved }) {
     <header className="topbar">
       <div className="bar-content mx-auto flex items-center justify-between">
         <Link to="/" onClick={() => window.scrollTo(0, 0)} className="brand inline-flex items-center gap-2" aria-label="PixelForge home">
-          <img src="./mark.svg" alt="" width="33" height="33"/>PixelForge
+          <img src={asset('mark.svg')} alt="" width="33" height="33"/>PixelForge
         </Link>
         <div className="relative flex items-center" ref={bar}>
           <OfflineButton/>
@@ -91,7 +92,7 @@ export default function Header({ theme, setTheme, saved }) {
               </> : <>
                 <p>Your PDFs and results stay in this tab. Page tools create new files without adding branding.</p>
                 <p>Leaving a tool clears its work. A PDF opened on the home page stays until removed or reloaded. The browser remembers your theme and tool names. Offline storage contains app resources.</p>
-                <p>Free to use. No account, payment or file upload.</p>
+                <Link to="/privacy" className="plain pf-privacy-link" onClick={()=>show(null)}>Read the privacy guide <Icon name="arrow" size={17}/></Link>
               </>}
             </motion.section>}
           </AnimatePresence>
