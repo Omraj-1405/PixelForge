@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "PixelForge PDF tools",
+  "short_name": "PixelForge",
+  "description": "Organise, edit, convert, secure and translate PDFs on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#442ab8",
+  "background_color": "#14132b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
