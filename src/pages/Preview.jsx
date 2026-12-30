@@ -126,6 +126,7 @@ export default function Preview({ info, page, setPage, zoom, setZoom, remove }) 
 
   useEffect(() => {
     function keys(event) {
+      if (document.querySelector('dialog[open]')) return
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.target.matches('input, textarea, select, [contenteditable=true]')) return
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
