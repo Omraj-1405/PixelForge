@@ -12,7 +12,6 @@ import { job } from './job'
 import { emptyHistory, history, modes, newLayer, normalise, repeat, types } from './layout'
 import Paper from './Paper'
 import Inspector from './Inspector'
-import './editor.css'
 
 const icons = { highlight:'pen', pen:'edit', replace:'exchange' }
 const symbols = {
