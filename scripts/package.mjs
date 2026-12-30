@@ -14,14 +14,20 @@ const sources = [
   "package-lock.json",
   "package.json",
   "public/THIRD-PARTY-NOTICES.txt",
+  "public/app.webmanifest",
+  "public/icon-192.png",
+  "public/icon-512.png",
+  "public/icon-maskable.png",
   "public/mark.svg",
   "public/sample.pdf",
   "scripts/ocr-assets.mjs",
+  "scripts/offline.mjs",
   "scripts/onnx-license.txt",
   "scripts/onnx-notices.txt",
   "scripts/package.mjs",
   "scripts/prepare-translation.mjs",
   "scripts/translation-files.mjs",
+  "scripts/worker-template.js",
   "serve.mjs",
   "src/App.jsx",
   "src/components/Catalogue.jsx",
@@ -65,6 +71,14 @@ const sources = [
   "src/pages/Home.jsx",
   "src/pages/Organise.jsx",
   "src/pages/Preview.jsx",
+  "src/pro/Batch.jsx",
+  "src/pro/Offline.jsx",
+  "src/pro/Workspace.jsx",
+  "src/pro/batch.js",
+  "src/pro/guides.js",
+  "src/pro/library.js",
+  "src/pro/pro.css",
+  "src/pro/queue.js",
   "src/reader.css",
   "src/security/Controls.jsx",
   "src/security/Redactor.jsx",
@@ -99,6 +113,7 @@ const sources = [
   "tests/edit.test.mjs",
   "tests/home.test.mjs",
   "tests/organise.test.mjs",
+  "tests/pro.test.mjs",
   "tests/security.test.mjs",
   "tests/special.test.mjs",
   "tests/translation.test.mjs",
@@ -110,7 +125,7 @@ function include(file) {
   entries['pixelforge/' + file] = new Uint8Array(readFileSync(file))
 }
 for (const file of sources) include(file)
-for (const file of ['index.html', 'sample.pdf', 'mark.svg', 'THIRD-PARTY-NOTICES.txt']) include('dist/' + file)
+for (const file of ['index.html', 'app.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'sample.pdf', 'mark.svg', 'THIRD-PARTY-NOTICES.txt']) include('dist/' + file)
 for (const name of readdirSync('dist/assets').sort()) {
   if (/^[a-zA-Z0-9_.-]+\.(m?js|css|woff2|svg|wasm)$/.test(name)) include('dist/assets/' + name)
 }
@@ -121,6 +136,6 @@ const archive = zipSync(entries, { level: 4 })
 const unpacked = unzipSync(archive)
 deepStrictEqual(Object.keys(unpacked).sort(), Object.keys(entries).sort())
 for (const name of Object.keys(entries)) deepStrictEqual(unpacked[name], entries[name])
-const destination = 'PixelForge-Phase-7.zip'
+const destination = 'PixelForge-Phase-8.zip'
 writeFileSync(destination, archive, { flag: 'wx' })
 console.log('Wrote ' + destination + ' with ' + Object.keys(entries).length + ' checked files.')
