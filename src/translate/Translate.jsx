@@ -10,7 +10,6 @@ import { extract, job, practice } from './client'
 import { ready, plainText } from './language'
 import Review from './Review'
 import '@fontsource/noto-sans-devanagari/devanagari-400.css'
-import './translation.css'
 
 function Options({info,page,setPage,mode,setMode,range,setRange,start}) {
   let numbers=[],issue=''

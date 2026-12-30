@@ -1,3 +1,4 @@
+import {siteRoot} from '../site/root'
 import { pageText } from '../convert/helpers'
 import { readPixels } from '../lib/readPixels'
 import { recognizer } from '../special/ocr'
@@ -22,7 +23,7 @@ export function job(data,signal,progress) {
     }
     worker.onerror=worker.onmessageerror=()=>finish(reject,new Error('The translation tool stopped. Reopen the complete build and try fewer pages.'))
     try {
-      worker.postMessage({...data,base:new URL('./',document.baseURI).href})
+      worker.postMessage({...data,base:siteRoot.href})
     } catch(error) {finish(reject,error)}
   })
 }

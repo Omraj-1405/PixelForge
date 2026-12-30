@@ -1,3 +1,4 @@
+import {modelCache} from './parts.js'
 import { hasHindi, translateText } from './language.js'
 import { englishPDF, scanPDF } from './output.js'
 
@@ -15,6 +16,10 @@ async function loadEngine(base) {
   env.allowLocalModels=true
   env.localModelPath=new URL('models/',root).href
   env.useBrowserCache=false
+  if(import.meta.env.PROD){
+    env.useCustomCache=true
+    env.customCache=modelCache(new URL('models/hi-en/',root))
+  }
   const wasm=env.backends.onnx.wasm
   wasm.wasmPaths=runtime
   wasm.numThreads=1
