@@ -1,7 +1,7 @@
 // Change only simple, self-contained text runs. This is a narrow reader,
 // not a general PDF parser. Unknown encodings and layout commands are skipped.
 import { PDFArray, PDFDict, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
-import { lengthOf } from './layout.js'
+import { fonts,lengthOf } from './layout.js'
 
 const name = PDFName.of
 const basicFont = /^(Helvetica|Times|Courier)(-Roman|-Bold|-Italic|-Oblique|-BoldItalic|-BoldOblique)?$/
@@ -30,7 +30,7 @@ function candidates(source, page, streamIndex) {
   if (/[^\x09\x0a\x0c\x0d\x20-\x7e]/.test(source)) return []
   const lexer = /\s+|\[|\]|%[^\n\r]*|<[a-f\d\s]*>|\((?:[^()\\]|\\[()\\])*\)|\/[^\s()[\]<>%/]+|[^\s()[\]<>%/]+/igy
   const found = []
-  let block = null, match, previous = 0
+  let block = null, begin, match, previous = 0
   while ((match = lexer.exec(source))) {
     previous = lexer.lastIndex
     const token = match[0]
@@ -38,11 +38,11 @@ function candidates(source, page, streamIndex) {
     if (['BI','ID','EI','BDC','BMC','EMC','Tc','Tw','Tz','Tr','Ts'].includes(token)) return []
     if (token === 'BT') {
       if (block) return []
-      block = []
+      block = [];begin=match.index
     } else if (token === 'ET') {
       if (!block) return []
       const value = parseBlock(block,page)
-      if (value) found.push({ ...value, key:streamIndex+'-'+value.start, streamIndex })
+      if (value) found.push({ ...value, begin,after:previous, key:streamIndex+'-'+value.start, streamIndex })
       block = null
     } else if (block) block.push({ value:token, start:match.index, end:previous })
   }
@@ -107,7 +107,7 @@ export function validateChange(run, text) {
   if (lengthOf(text,run.font,run.size) > run.width + .01) throw new Error('Choose shorter text so it fits in the original space.')
 }
 
-export function replaceText(page, changes) {
+export async function replaceText(page, changes) {
   const { refs, info } = sources(page)
   const copies = [...refs]
   const pending = new Map(changes.map(c=>[c.key,c]))
@@ -118,9 +118,28 @@ export function replaceText(page, changes) {
       const edit = pending.get(run.key)
       if (!edit) continue
       if (edit.original !== run.text) throw new Error('This text has changed. Reopen the document.')
-      validateChange(run,edit.text)
-      const hex = Array.from(edit.text,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')
-      result = result.slice(0,run.start) + '<' + hex + '>' + result.slice(run.end)
+      const style=edit.style||{},size=style.size??run.size,font=style.font||run.font
+      if(!Number.isFinite(size)||size<=0||size>run.size||!(font===run.font||fonts.includes(font)))throw Error('Choose a supported font and size.')
+      if(!style.remove)validateChange({...run,font,size},edit.text)
+      const replacement=style.remove?'':edit.text
+      const hex = Array.from(replacement,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')
+      let prefix=''
+      if(!style.remove){
+        if(size!==run.size||font!==run.font){
+          const face=await page.doc.embedFont(font)
+          const key=page.node.newFontDictionary('Edited',face.ref)
+          prefix+=key.toString()+' '+size.toFixed(4)+' Tf '
+        }
+        if(style.color){
+          if(!/^#[0-9a-f]{6}$/i.test(style.color))throw Error('Choose a valid colour.')
+          prefix+=[1,3,5].map(i=>(parseInt(style.color.slice(i,i+2),16)/255).toFixed(4)).join(' ')+' rg '
+        }
+        const shift=(run.width-lengthOf(replacement,font,size))*(style.align==='Right'?1:style.align==='Centre'?.5:0)
+        if(shift)prefix+=shift.toFixed(4)+' 0 Td '
+      }
+      // Wrap only this complete text object so formatting cannot leak to the next line.
+      const block=result.slice(run.begin,run.start)+prefix+'<'+hex+'>'+result.slice(run.end,run.after)
+      result=result.slice(0,run.begin)+(prefix?'q '+block+' Q':block)+result.slice(run.after)
       pending.delete(run.key)
     }
     if (result !== text) {

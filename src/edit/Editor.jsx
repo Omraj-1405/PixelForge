@@ -15,6 +15,9 @@ import Inspector from './Inspector'
 
 const icons = { highlight:'pen', pen:'edit', replace:'exchange' }
 const symbols = {
+  shape:'M3 3H14V14H3ZM20 15A5 5 0 1 1 10 15A5 5 0 0 1 20 15',
+  link:'M10 14L14 10M7 12L5 14A4 4 0 0 0 11 20L14 17M17 12L19 10A4 4 0 0 0 13 4L10 7',
+  cover:'M3 14L14 3L21 10L10 21H9ZM8 9L15 16M10 21H22',
   sign:'M2 17C8 10 13 1 10 3S3 22 9 17L14 12Q12 21 17 16L21 13M3 21H21',
   form:'M4 5H20V21H4ZM9 3H15V7H9ZM8 14L11 17L16 11',
   note:'M4 3H20V15L14 21H4ZM14 21V15H20M8 8H16M8 12H12'
@@ -105,6 +108,14 @@ function Studio({ info, firstPage, firstMode, open, run, busy, clear, status }) 
   const mode = settings.kind, special = mode==='form' || mode==='replace'
   const {layers,past,future} = state
   const {source,message} = useUpdatedPage(info,layers)
+  const changes=layers.filter(l=>l.kind==='pageAction')
+  const omitted=changes.filter(l=>l.omit).map(l=>l.page)
+  const action=changes.find(l=>l.page===page)||{id:'page-'+page,page,kind:'pageAction',omit:false,turn:0}
+  function changeLayout(update){
+    const layer={...action,...update}
+    if(!layer.turn&&!layer.omit)dispatch({type:'delete',id:layer.id})
+    else dispatch({type:'put',layer})
+  }
   const current = layers.find(l=>l.id===selected)
   let draft = null, reason = ''
   if (!special && (mode!=='pen'||selected)) {
@@ -197,7 +208,8 @@ function Studio({ info, firstPage, firstMode, open, run, busy, clear, status }) 
       signal.throwIfAborted()
       const name = info.name.replace(/\.pdf$/i,'')+'-edited.pdf'
       const pages = l=>l.pages || [l.page]
-      const startPage = layers.some(l=>pages(l).includes(page)) ? page : pages(layers.at(-1))[0]
+      const target = layers.some(l=>pages(l).includes(page)) ? page : pages(layers.at(-1))[0]
+      const startPage=Math.min(count-omitted.length,target-omitted.filter(n=>n<target).length)
       setResult({files:[new File([output],name,{type:'application/pdf'})],startPage})
     })
   }
@@ -239,24 +251,30 @@ function Studio({ info, firstPage, firstMode, open, run, busy, clear, status }) 
         <nav className="pf-rail" aria-label="Original pages">
           <h2>Pages</h2>
           {pageList(count).map(n=><button key={n} aria-label={'Show page '+n} aria-current={n===page?'page':undefined}
-            onClick={()=>changePage(n)}><Thumbnail source={info} number={n}/>{n}</button>)}
+            onClick={()=>changePage(n)}><Thumbnail source={info} number={n}/>{n}{omitted.includes(n)?' · Removed':changes.find(l=>l.page===n)?.turn?' ↻':''}</button>)}
         </nav>
         <div className="pf-canvas" ref={canvas}>
           <Navigation {...{page,count,zoom,setZoom,pan,setPan}} change={changePage}/>
-          <Paper key={page} info={source} {...{zoom,layers,settings,selected,mode,pan}} number={page} draft={live}
-            onMove={item=>item.id ? put(item) : patch(item)}
+          <div className="pf-layout"><button disabled={action.omit} onClick={()=>changeLayout({turn:(action.turn+90)%360})}><Icon name="rotate" size={15}/>Rotate page</button>
+          <button disabled={!action.omit&&omitted.length>=count-1} onClick={()=>changeLayout({omit:!action.omit})}>{action.omit?'Restore page':'Remove page'}</button>
+          <span>{action.omit?'Excluded from output':action.turn?'Output rotation +'+action.turn+'°':'Original orientation'}</span></div>
+          <Paper key={page} info={source} runs={mode==='replace'&&analysis?.page===page?analysis.runs:null}
+            pickRun={r=>select(layers.find(l=>l.id==='run-'+page+'-'+r.key)||{id:'run-'+page+'-'+r.key,kind:'replace',page,key:r.key})} {...{zoom,layers,settings,selected,mode,pan}} number={page} draft={live}
+            onMove={item=>item.id && item.id!==selected ? put(item) : patch(item)}
             onDraw={item=>put(normalise({...item,id:undefined},count))} onSelect={select}/>
           <p className="pf-hint" role="status">{message || hint}</p>
         </div>
         <aside ref={side} aria-label="Options and changes" className="pf-side">
-          <Inspector {...{settings,patch,draft,reason,selected,current,erase,useFile,busy,page,layers,put,count}}
+          <Inspector {...{settings,patch,draft,reason,selected,erase,useFile,busy,page,layers,put,count}}
+            current={current||settings.key&&settings}
             analysis={analysis?.page===page ? analysis : null} setPage={changePage}
             add={()=>put(draft)} cancelEdit={reset} sample={()=>{if(confirmLeave())open('form')}}/>
           <div className="pf-mobile">
             <button className="secondary" onClick={()=>canvas.current.scrollIntoView({block:'start'})}><Icon name="up" size={16}/>View page</button>
             <button className="primary" disabled={!layers.length} onClick={preview}><Icon name="eye" size={17}/>Preview result</button>
           </div>
-          <ChangeList {...{layers,selected,select,erase}}/>
+          <ChangeList {...{selected,select,erase}} layers={layers.filter(l=>l.kind!=='pageAction')}/>
+          {changes.map(l=><button className="plain" key={l.id} onClick={()=>changePage(l.page)}>Page {l.page} · {l.omit?'Removed':l.turn+'°'}</button>)}
         </aside>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import {
-  PDFDocument, PDFArray, PDFDict, PDFName, PDFHexString, PDFOperator,
+  PDFDocument, PDFString, degrees, PDFArray, PDFDict, PDFName, PDFHexString, PDFOperator,
   pushGraphicsState, popGraphicsState, concatTransformationMatrix,
   translate, rotateDegrees, rgb, BlendMode, LineCapStyle, PDFBool
 } from 'pdf-lib'
@@ -44,6 +44,15 @@ function addNote(page, b, view) {
 
 async function paint(doc,page,b,view,cache) {
   if (b.kind === 'note') { addNote(page,b,view); return }
+  if(b.kind==='link'){
+    const [left,bottom]=inPDF(view,b.cx-b.w/2,b.cy+b.h/2)
+    const [right,top]=inPDF(view,b.cx+b.w/2,b.cy-b.h/2)
+    const node=doc.context.obj({Type:'Annot',Subtype:'Link',P:page.ref,Border:[0,0,0],
+      Rect:[Math.min(left,right),Math.min(bottom,top),Math.max(left,right),Math.max(bottom,top)],
+      A:{S:'URI',URI:PDFString.of(b.url.replaceAll('(','%28').replaceAll(')','%29'))}})
+    page.node.addAnnot(doc.context.register(node))
+    if(!b.underline)return
+  }
   const opacity = b.opacity/100, color = ink(b.color)
   // Give every watermark its own tagged stream. Other page content is untouched.
   const stream = page.getContentStream(false)
@@ -58,9 +67,23 @@ async function paint(doc,page,b,view,cache) {
     const font = cache.fonts.get(b.font)
     for (const line of b.lines) if (line.str) {
       page.drawText(line.str,{ font, size:b.size, x:line.x, y:-line.y, color, opacity })
+      if(b.underline)page.drawLine({start:{x:line.x,y:-line.y-b.size*.1},end:{x:line.x+line.width,y:-line.y-b.size*.1},color,opacity,thickness:b.size*.065})
     }
     if (b.kind === 'stamp') page.drawRectangle({ x:-b.w/2,y:-b.h/2,width:b.w,height:b.h,
       borderWidth:b.size*.075,borderColor:color,borderOpacity:opacity })
+  } else if (b.kind==='cover') {
+    page.drawRectangle({x:-b.w/2,y:-b.h/2,width:b.w,height:b.h,color,opacity})
+  } else if (b.kind==='shape'||b.kind==='link') {
+    const x=b.w/2,y=b.h/2,thickness=(b.thickness||2)*b.scale
+    const edge={borderColor:color,borderOpacity:opacity,borderWidth:thickness,...b.filled?{color,opacity}:{}}
+    if(b.kind==='link')page.drawLine({start:{x:-x,y:-y},end:{x,y:-y},color,opacity,thickness})
+    else if(b.shape==='Ellipse')page.drawEllipse({x:0,y:0,xScale:x,yScale:y,...edge})
+    else if(b.shape==='Rectangle')page.drawRectangle({x:-x,y:-y,width:b.w,height:b.h,...edge})
+    else {
+      const line=(x1,y1,x2,y2)=>page.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},color,opacity,thickness})
+      line(-x,0,x,0)
+      if(b.shape==='Arrow'){const a=Math.min(x,y,16);line(x-a,a,x,0);line(x-a,-a,x,0)}
+    }
   } else if (b.kind === 'highlight') {
     page.drawRectangle({ x:-b.w/2,y:-b.h/2,width:b.w,height:b.h,color,opacity, blendMode:BlendMode.Multiply })
   } else if (b.kind === 'pen') {
@@ -96,7 +119,7 @@ export async function editPDF(bytes, layers, report = () => {}) {
     report('Editing page ' + number + ' of ' + count + '…')
     const page = doc.getPage(number-1), view = pageFrame(page)
     const changes = items.filter(item=>item.kind === 'replace')
-    if (changes.length) replaceText(page,changes)
+    if (changes.length) await replaceText(page,changes)
     // Protect a different page that shares this page's Contents or Annots array.
     for (const key of ['Contents','Annots']) {
       const array = page.node.lookup(name(key))
@@ -107,6 +130,15 @@ export async function editPDF(bytes, layers, report = () => {}) {
     }
   }
   applyForms(doc,edits.filter(item=>item.kind === 'form'))
+  // Apply page changes last so marks and form fields keep their original coordinates.
+  const changes=edits.filter(l=>l.kind==='pageAction')
+  const removed=[...new Set(changes.filter(l=>l.omit).map(l=>l.page-1))]
+  if(removed.length>=count)throw Error('Keep at least one page.')
+  for(const item of changes){
+    const p=doc.getPage(item.page-1)
+    if(item.turn)p.setRotation(degrees((p.getRotation().angle+item.turn)%360))
+  }
+  for(const i of removed.sort((a,b)=>b-a))doc.removePage(i)
   report('Writing your PDF…')
   return doc.save({ updateFieldAppearances:false, useObjectStreams:true })
 }

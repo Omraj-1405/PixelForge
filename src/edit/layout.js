@@ -5,7 +5,7 @@ import { parseGroups, compactRange } from '../lib/organise.js'
 
 export const types = {
   text: 'Text', image: 'Image', sign: 'Signature', form: 'Forms', replace: 'Change text',
-  highlight: 'Highlight', pen: 'Draw', note: 'Sticky note', stamp: 'Stamp',
+  shape: 'Shape', link: 'Link', cover: 'Whiteout', highlight: 'Highlight', pen: 'Draw', note: 'Sticky note', stamp: 'Stamp',
   water: 'Watermark', numbers: 'Page numbers', margin: 'Header & footer'
 }
 export const modes = {
@@ -13,14 +13,15 @@ export const modes = {
 }
 export const repeat = kind => ['water', 'numbers', 'margin'].includes(kind)
 export const positions = ['Top left','Top centre','Top right','Middle left','Centre','Middle right','Bottom left','Bottom centre','Bottom right']
-export const fonts = ['Helvetica','Helvetica-Bold','Times-Roman','Courier']
+export const fonts = ['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique','Times-Roman','Times-Bold','Times-Italic','Courier']
 export const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value))
 
 export function newLayer(kind, page, count) {
-  const size = { text: 18, image: 36, sign: 30, highlight: 18, pen: 3, note: 22, stamp: 25, water: 48, numbers: 12, margin: 12 }
+  const size = { text: 18, shape:72, link:24, cover:24, image: 36, sign: 30, highlight: 18, pen: 3, note: 22, stamp: 25, water: 48, numbers: 12, margin: 12 }
   return {
     kind, page, size: size[kind] || 12, x: .5, y: .5,
-    color: ({ highlight: '#ffda24', pen: '#3059db', stamp: '#087961', water: '#65677c', note: '#ffc534' })[kind] || '#182441',
+    shape:'Rectangle', thickness:2, filled:false, url:'', underline:false,
+    color: ({ cover:'#ffffff', link:'#1948ca', shape:'#6b43df', highlight: '#ffda24', pen: '#3059db', stamp: '#087961', water: '#65677c', note: '#ffc534' })[kind] || '#182441',
     opacity: kind === 'water' ? 24 : kind === 'highlight' ? 42 : 100,
     angle: kind === 'water' ? -30 : kind === 'stamp' ? -10 : 0,
     font: ['stamp','water'].includes(kind) ? 'Helvetica-Bold' : 'Helvetica',
@@ -74,7 +75,7 @@ export function lengthOf(text, font, size) {
 }
 
 export function selectPages(item, count) {
-  if (!repeat(item.kind)) return [item.page]
+  if (!repeat(item.kind)&&!(item.kind==='stamp'&&item.multi)) return [item.page]
   const pages = parseGroups(item.range, count).flat()
   return pages.sort((a,b) => a-b)
 }
@@ -83,22 +84,32 @@ export function normalise(item, count) {
   if (!item) throw new Error('Choose an editing tool.')
   const { kind, size, page } = item
   if (!Number.isInteger(page) || page < 1 || page > count) throw new Error('Choose an existing page.')
+  if (kind==='pageAction'){
+    if(![0,90,180,270].includes(item.turn))throw Error('Choose a quarter turn.')
+    return {...item,pages:[page]}
+  }
+  if (kind==='link'){
+    let url
+    try{url=new URL(item.url)}catch{}
+    if(!url||!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error('Enter a web address starting with https:// or http://.')
+    item={...item,url:url.href,angle:0}
+  }
   if (!Object.hasOwn(types, kind)) throw new Error('Unknown edit.')
   if (kind === 'form' || kind === 'replace') return item
   if (!Number.isFinite(size) || size <= 0) throw new Error('Choose a positive size.')
   if (item.asset && !Number.isFinite(item.asset.aspect)) throw new Error('Choose a valid image.')
-  if (['image','sign'].includes(kind) || (kind === 'water' && item.medium === 'Image')) {
+  if (['image','sign'].includes(kind) || (['water','stamp'].includes(kind) && item.medium === 'Image')) {
     if (!item.asset) throw new Error(kind === 'sign' ? 'Draw or choose a signature first.' : 'Choose a JPG or PNG first.')
   }
   if (kind === 'pen' && !item.points?.length) throw new Error('Draw a stroke directly on the page.')
   if (kind === 'numbers' && (!Number.isSafeInteger(item.start) || item.start < 0)) throw new Error('Enter a whole start number of 0 or more.')
   if (kind === 'margin' && !(item.header.trim() || item.footer.trim())) throw new Error('Enter a header, a footer or both.')
-  if (['text','stamp','note'].includes(kind) || (kind === 'water' && item.medium === 'Text')) {
+  if (['text','note'].includes(kind) || (['water','stamp'].includes(kind) && item.medium === 'Text')) {
     if (!item.text.trim()) throw new Error('Enter some text first.')
   }
   if (kind !== 'note') {
     const values = kind === 'margin' ? [item.header, item.footer] :
-      kind === 'water' && item.medium === 'Image' ? [] : [item.text]
+      ['water','stamp'].includes(kind) && item.medium === 'Image' ? [] : [item.text]
     for (const v of values) for (const line of v.split('\n')) lengthOf(line, item.font, size)
   }
   const pages = selectPages(item, count)
@@ -142,12 +153,12 @@ function place(item, view, width, height, position) {
 // The same list of centred boxes is used for preview and export.
 export function boxes(item, view, page) {
   const { kind, size } = item
-  if (!item.pages?.includes(page) || ['form','replace'].includes(kind)) return []
+  if (!item.pages?.includes(page) || ['form','replace','pageAction'].includes(kind)) return []
   const put = (w,h,position) => place(item,view,w,h,position)
   if (kind === 'pen') return [put(item.strokeWidth,item.strokeHeight)]
-  if (kind === 'highlight') return [put(view.w*item.width/100,size)]
+  if (['highlight','shape','link','cover'].includes(kind)) return [put(view.w*item.width/100,size)]
   if (kind === 'note') return [put(size,size)]
-  if (kind === 'image' || kind === 'sign' || (kind === 'water' && item.medium === 'Image')) {
+  if (kind === 'image' || kind === 'sign' || (['water','stamp'].includes(kind) && item.medium === 'Image')) {
     const width = view.w*size/100
     return [put(width,width/item.asset.aspect,kind === 'water' ? item.position : undefined)]
   }

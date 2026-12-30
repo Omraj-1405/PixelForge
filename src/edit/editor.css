@@ -147,3 +147,11 @@ details .pf-slider { margin-top:10px; }
 @media(forced-colors:active) {
   .pf-window [aria-pressed=true], .pf-window [aria-current=page] { outline:2px solid Highlight; }
 }
+
+.pf-layout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 15px;background:var(--surface);border-block:1px solid var(--line);font-size:12px;padding:4px 10px;color:var(--muted)}
+.pf-layout button{display:inline-flex;align-items:center;gap:5px;min-height:31px;font-weight:680;color:var(--action-ink)}
+.pf-layout button:disabled{opacity:.4;cursor:default}
+.pf-modes{scrollbar-width:thin}
+.pf-controls input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+.pf-controls input[type=url]{min-width:0;width:100%;padding:10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+@media (min-width:1111px) and (max-width:1390px){.pf-modes button{font-size:11px;padding:3px 4px}}
