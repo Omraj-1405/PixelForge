@@ -6,6 +6,7 @@ import App from './App'
 import './index.css'
 import './reader.css'
 import './organise.css'
+import './pro/pro.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

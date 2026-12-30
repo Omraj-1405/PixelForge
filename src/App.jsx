@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Workspace, useTools, Guide, Panels } from './pro/Workspace'
+import Batch from './pro/Batch.jsx'
 import Header from './components/Header'
 import Home from './pages/Home'
 import Preview from './pages/Preview'
@@ -25,6 +27,10 @@ export default function App() {
   const main = useRef(null)
   const lastPage = useRef(location.pathname)
   const reduced = useReducedMotion()
+  const workspace=useTools({page,setPage,count:documentInfo?.count||1,setZoom})
+  const {incoming}=workspace
+  const input=incoming?.info || documentInfo
+  const firstPage=incoming ? 1 : page
   const [theme, setTheme] = useState(readTheme)
   const [saved, setSaved] = useState(true)
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
@@ -55,7 +61,7 @@ export default function App() {
 
   // Switch routes without putting file contents or names into the address.
   useLayoutEffect(() => {
-    const tool = tools.find(t => location.pathname === toolPath(t))
+    const tool = workspace.tool
     document.title = tool ? tool.name + ' — PixelForge' :
       location.pathname === '/preview' ? 'PDF preview — PixelForge' : 'PixelForge — PDF workspace'
     if (lastPage.current !== location.pathname) {
@@ -95,6 +101,7 @@ export default function App() {
         main.current.focus()
         main.current.scrollIntoView({ block: 'start' })
       }}>Skip to PDF workspace</a>
+      <Workspace.Provider value={workspace}>
       <Header theme={theme} setTheme={setTheme} saved={saved}/>
       <main className={'page mx-auto' + (location.pathname.startsWith('/edit/') ? ' wide-editor' : '')} tabIndex="-1" ref={main} id="main">
         <motion.div key={location.pathname}
@@ -110,19 +117,23 @@ export default function App() {
               <Preview info={documentInfo} page={page} setPage={setPage}
                 zoom={zoom} setZoom={setZoom} remove={() => replaceDocument(null)}/>
               : <Navigate to="/" replace/>}/>
+            <Route path="/batch" element={<Batch/>}/>
             {tools.filter(toolPath).map(tool =>
               <Route key={tool.icon} path={toolPath(tool)}
-                element={tool.phase === 2 ? <Organise tool={tool} initial={documentInfo}/> :
-                  tool.phase === 3 ? <Convert tool={tool} initial={documentInfo}/> :
-                  tool.phase === 4 ? <Editor tool={tool} initial={documentInfo} initialPage={page}/> :
-                  tool.phase === 6 ? <Special tool={tool} initial={documentInfo} initialPage={page} requestUnlock={requestUnlock}/> :
-                  tool.phase === 7 ? <Translate tool={tool} initial={documentInfo} initialPage={page} requestUnlock={requestUnlock}/> :
-                  <Security tool={tool} initial={documentInfo} initialPage={page} lockedFile={lockedFile} requestUnlock={requestUnlock}/>}/>
+                element={tool.phase === 2 ? <Organise tool={tool} initial={input}/> :
+                  tool.phase === 3 ? <Convert tool={tool} initial={input} initialImages={incoming?.images}/> :
+                  tool.phase === 4 ? <Editor tool={tool} initial={input} initialPage={firstPage}/> :
+                  tool.phase === 6 ? <Special tool={tool} initial={input} initialPage={firstPage} requestUnlock={requestUnlock}/> :
+                  tool.phase === 7 ? <Translate tool={tool} initial={input} initialPage={firstPage} requestUnlock={requestUnlock}/> :
+                  <Security tool={tool} initial={input} initialPage={firstPage} lockedFile={incoming?.locked || lockedFile} requestUnlock={requestUnlock}/>}/>
             )}
             <Route path="*" element={<Navigate to="/" replace/>}/>
           </Routes>
+          <Guide/>
         </motion.div>
       </main>
+      <Panels/>
+      </Workspace.Provider>
     </div>
   )
 }
