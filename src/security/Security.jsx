@@ -13,7 +13,6 @@ import { securityJob, redact } from './client'
 import { securityInfo } from './settings'
 import { Passwords, Properties, Marks, Checked } from './Controls'
 import { RedactionSheet, RedactionControls } from './Redactor'
-import './security.css'
 
 function Upload({open,kind}) {
   const picker=useRef(null)
