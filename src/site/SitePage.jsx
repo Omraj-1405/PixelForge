@@ -7,7 +7,7 @@ import './site.css'
 
 const privacy=[
   ['file','Your documents','PixelForge reads files in this tab. Edits, passwords, signatures, OCR and translations are processed here. The app has no upload form or document server.'],
-  ['recent','What stays on this device','Your browser can remember your theme, favourite tools and the last eight tool names. It can save the app, sample and optional language packs for offline use. Your own files are never included in those caches.'],
+  ['recent','What stays on this device','Your browser can remember your theme, favourite tools and the last eight tool names. It can save the app, sample and optional language packs for offline use. Your own files are never included in those caches. Camera scanning starts only with your permission. QR content, photos, notes and workflow inputs stay in the tab. Saving a recipe downloads a file with its settings, excluding passwords.'],
   ['offline','What uses the network','The browser requests the website, tools, fonts and language files from this site. A hosting provider can receive normal connection details such as your IP address, requested page and browser. PixelForge adds no advertising or analytics scripts.'],
   ['remove','How to clear your work','Download what you want to keep. Leave the tool, remove the original from Home and close the tab to discard unsaved work. Use Recent to clear tool history. Clearing site data in your browser resets settings and offline files. Downloads and clipboard copies must be removed separately.']
 ]
@@ -18,7 +18,7 @@ const about=[
   ['shield','Protect','Remove sensitive areas from a copy of your PDF before sharing it.','/security/redact','Redact a PDF']
 ]
 const intro={
-  '/about':['About PixelForge','One workspace for your PDFs','Use 25 free tools and batch processing in your browser. Start with a file or an example. No account, payment or added branding.'],
+  '/about':['About PixelForge','One workspace for your files','Use 44 free tools and batch processing in your browser. Start with a file or an example. No account, payment or added branding.'],
   '/privacy':['Privacy','Your files stay on your device','Here’s what happens when you open a PDF, work offline or leave the site.'],
   '/contact':['Contact','Get help with PixelForge','Describe a problem or suggest an improvement. You control what you copy and share.']
 }

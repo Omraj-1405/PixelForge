@@ -1,3 +1,4 @@
+import {screens} from '../suite/catalog.js'
 import {catalog, pathFor} from '../pro/library.js'
 
 // The same data drives React navigation and the static HTML built for each URL.
@@ -17,8 +18,8 @@ const subjects = {
 }
 
 export const pages=[
-  {path:'/',title:'PixelForge | Free PDF editor, converter and page tools',description:'Merge, compress, sign, edit and translate PDFs in your browser. Free tools with no account, uploads or added watermarks.'},
-  ...links,
+  {path:'/',title:'PixelForge | Free PDF, image and document tools',description:'Merge, compress, sign, edit and translate PDFs in your browser. Free tools with no account, uploads or added watermarks.'},
+  ...links, ...screens,
   ...catalog.map(tool=>({
     path:pathFor(tool),
     title:(subjects[tool.icon] || tool.name)+' | PixelForge',

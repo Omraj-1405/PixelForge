@@ -1,5 +1,6 @@
 import React from 'react'
 import {Link,NavLink} from 'react-router-dom'
+import {screens} from '../suite/catalog'
 import {links} from './pages'
 import Icon from '../components/Icon'
 
@@ -7,8 +8,8 @@ export function Footer() {
   return <footer className="page mx-auto site-footer">
     <div><Icon name="shield" size={17}/> Free tools · Files stay on your device</div>
     <nav aria-label="Site links">
-      <NavLink to="/" end>All tools</NavLink>
-      {links.map(page=><NavLink key={page.path} to={page.path}>{page.label}</NavLink>)}
+      <NavLink to="/alltools" end>All tools</NavLink>
+      {[...links,...screens.slice(1)].map(page=><NavLink key={page.path} to={page.path}>{page.label}</NavLink>)}
     </nav>
   </footer>
 }
