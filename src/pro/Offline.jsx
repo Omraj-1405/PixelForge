@@ -1,3 +1,4 @@
+import {asset,siteRoot} from '../site/root'
 import React,{useEffect,useRef,useState} from 'react'
 import Icon from '../components/Icon'
 import {formatSize} from '../lib/pdf'
@@ -11,7 +12,7 @@ async function register() {
   if (!window.isSecureContext || !navigator.serviceWorker || !window.caches) {
     throw new Error('Offline storage needs a supported browser on HTTPS or the local server.')
   }
-  const sw=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  const sw=await navigator.serviceWorker.register(asset('sw.js'),{scope:siteRoot.href,updateViaCache:'none'})
   if (!sw.active) {
     const first=sw.installing || sw.waiting
     if (first) await new Promise((resolve,reject)=>{
@@ -74,8 +75,10 @@ export function useOffline() {
     window.addEventListener('appinstalled',done)
     window.addEventListener('online',refresh)
     window.addEventListener('offline',refresh)
-    refresh()
+    // Give the first paint priority over caching the full workspace.
+    const timer=window.setTimeout(refresh,900)
     return ()=>{
+      window.clearTimeout(timer)
       window.removeEventListener('beforeinstallprompt',offer)
       window.removeEventListener('appinstalled',done)
       window.removeEventListener('online',refresh)
