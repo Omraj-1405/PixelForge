@@ -9,7 +9,6 @@ import { defaults } from './helpers'
 import { convert, openPhoto, sampleFiles } from './jobs'
 import Settings from './Settings'
 import Output from './Output'
-import './convert.css'
 
 const instructions = {
   image: 'Choose pages, set the resolution and download individual images or one ZIP.',

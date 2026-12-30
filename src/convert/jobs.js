@@ -1,3 +1,4 @@
+import {asset} from '../site/root.js'
 import { friendlyError, previewFile } from '../lib/pdf.js'
 import { fileStem, imageKind, pageName, pageText, textResult } from './helpers.js'
 
@@ -108,7 +109,7 @@ export async function raster(page, name, total, options, signal) {
 }
 
 export async function sampleFiles(photos, signal) {
-  const resp = await fetch('./sample.pdf', { signal })
+  const resp = await fetch(asset('sample.pdf'), { signal })
   if (!resp.ok) throw new Error('Could not open the sample. Try a local file.')
   const sample = new File([await resp.blob()], 'Coastal field notes.pdf', { type: 'application/pdf' })
   if (!photos) return [sample]
