@@ -1,3 +1,4 @@
+import {asset} from '../site/root.js'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError, previewFile, unreadable } from '../lib/pdf'
@@ -107,7 +108,7 @@ export default function Organise({ tool, initial }) {
     setBusy('Opening the sample…')
     setError('')
     try {
-      const response = await fetch('./sample.pdf', { signal: controller.signal })
+      const response = await fetch(asset('sample.pdf'), { signal: controller.signal })
       if (!response.ok) throw new Error()
       const bytes = await response.blob()
       const sample = new File([bytes], 'Coastal field notes.pdf', { type: 'application/pdf' })

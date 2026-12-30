@@ -10,9 +10,5 @@ export default function Home({ preview, replaceDocument, filters, requestUnlock 
     </section>
     <DropZone preview={preview} setPreview={replaceDocument} requestUnlock={requestUnlock}/>
     <Catalogue {...filters}/>
-    <footer className="flex items-center justify-between flex-wrap gap-2">
-      <span>PixelForge · PDF workspace</span>
-      <span>Free to use. No sign-in, uploads or added watermarks.</span>
-    </footer>
   </>
 }
