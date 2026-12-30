@@ -1,14 +1,6 @@
 import React from 'react'
+import Directory from '../suite/Directory'
 import DropZone from '../components/DropZone'
-import Catalogue from '../components/Catalogue'
-
-export default function Home({ preview, replaceDocument, filters, requestUnlock }) {
-  return <>
-    <section className="hero text-center">
-      <h1>Your PDF <span>workspace</span></h1>
-      <p>Organise, edit, convert and protect PDFs right in your browser.</p>
-    </section>
-    <DropZone preview={preview} setPreview={replaceDocument} requestUnlock={requestUnlock}/>
-    <Catalogue {...filters}/>
-  </>
+export default function Home({preview,replaceDocument,requestUnlock}) {
+ return <Directory home><DropZone preview={preview} setPreview={replaceDocument} requestUnlock={requestUnlock}/></Directory>
 }
