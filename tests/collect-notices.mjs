@@ -34,6 +34,15 @@ for (const [folder, entry] of Object.entries(packages)) {
       'https://github.com/tesseract-ocr/tessdata_best | Apache-2.0. See Apache licence in the tesseract.js-core notice.')
     continue
   }
+  if(name==='qrcode-generator'){
+    all.push(name+' '+entry.version+' | MIT | Copyright (c) 2009 Kazuhiko Arase',
+      readFileSync('node_modules/gifenc/LICENSE.md','utf8').slice(readFileSync('node_modules/gifenc/LICENSE.md','utf8').indexOf('Permission is hereby granted')))
+    continue
+  }
+  if(name==='@mediapipe/selfie_segmentation'){
+    all.push(name+' '+entry.version+' | Apache-2.0 | Google MediaPipe Selfie Segmentation, including bundled model assets. See Apache licence below.')
+    continue
+  }
   if (!docs.length) throw new Error('Missing attribution for ' + name)
   all.push('='.repeat(66), name + ' ' + entry.version + ' | ' + entry.license)
   for (const file of docs) all.push(readFileSync(join(folder, file), 'utf8').trim())

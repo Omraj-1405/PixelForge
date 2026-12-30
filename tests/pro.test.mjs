@@ -8,8 +8,8 @@ import {operations,runQueue,resultName} from '../src/pro/queue.js'
 import {imageArchive} from '../src/convert/write.js'
 import {unzipSync} from 'fflate'
 
-test('25 tool guides and the batch guide each have steps, a question and an answer',()=>{
-  assert.equal(catalog.length,26)
+test('44 tool guides and the batch guide each have steps, a question and an answer',()=>{
+  assert.equal(catalog.length,45)
   for(const tool of catalog){
     assert.equal(currentTool(pathFor(tool)),tool)
     const [steps,question,answer]=guides[tool.icon]

@@ -6,9 +6,9 @@ import { blockSize, parts, lengths, modelCache } from '../src/translate/parts.js
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
-test('Home, 25 tools, Batch and three public pages have different paths, titles and descriptions',()=>{
-  assert.equal(pages.length,30)
-  for(const key of ['path','title','description'])assert.equal(new Set(pages.map(p=>p[key])).size,30)
+test('Home, 44 tools, Batch and supporting pages have different paths, titles and descriptions',()=>{
+  assert.equal(pages.length,59)
+  for(const key of ['path','title','description'])assert.equal(new Set(pages.map(p=>p[key])).size,pages.length)
   for(const page of pages){
     assert.match(page.title,/PixelForge/)
     assert.ok(page.title.length<=64 && page.description.length<=160)
