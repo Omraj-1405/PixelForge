@@ -2,6 +2,12 @@ import React from 'react'
 
 // Small line icons share one stroke style. Buttons supply the accessible name.
 const lines = {
+  star: 'M12 2.5l3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.6l-5-4.9 6.9-1z',
+  recent: 'M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2',
+  batch: 'm12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+  offline: 'M8 18H6a4.5 4.5 0 0 1-.9-8.9A7 7 0 0 1 18.7 8a5 5 0 0 1-.7 10h-2m-4-8v11m-3-3 3 3 3-3',
+  keys: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 0 1 6 0c0 2.3-3 2.3-3 5m0 3v.2',
   grip: 'M9 5h.2m5.8 0h.2M9 12h.2m5.8 0h.2M9 19h.2m5.8 0h.2',
   up: 'M12 20V4m-6 6 6-6 6 6',
   lower: 'M12 4v16m-6-6 6 6 6-6',

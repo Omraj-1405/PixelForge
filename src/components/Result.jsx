@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Continue } from '../pro/Workspace'
 import Icon from './Icon'
 import { Sheet, PageControl } from '../pages/Preview'
 import { previewFile, formatSize } from '../lib/pdf'
@@ -64,6 +65,7 @@ export default function Result({ result, onEdit, children }) {
         </div>
         <div className="download-actions">
           {ready && <Download key={index} file={file} primary={!result.zip}>{result.unchanged ? 'Download original' : 'Download PDF'}</Download>}
+          {ready && <Continue key={file.name+index} file={file}/>}
           {ready && result.zip && <Download file={result.zip} primary>Download all as ZIP</Download>}
         </div>
       </div>

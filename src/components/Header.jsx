@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { modes, defaults } from '../lib/theme'
+import { OfflineButton } from '../pro/Workspace'
 import Icon from './Icon'
 
 export default function Header({ theme, setTheme, saved }) {
@@ -43,6 +44,7 @@ export default function Header({ theme, setTheme, saved }) {
           <img src="./mark.svg" alt="" width="33" height="33"/>PixelForge
         </Link>
         <div className="relative flex items-center" ref={bar}>
+          <OfflineButton/>
           <button className="privacy" ref={privacy} onClick={() => toggle('privacy')}
             aria-expanded={open === 'privacy'} aria-label="Privacy details">
             <Icon name="shield" size={18}/><span>Files stay on device</span>
@@ -88,7 +90,7 @@ export default function Header({ theme, setTheme, saved }) {
                 {!saved && <p>Theme changes will last for this tab only. Storage is unavailable.</p>}
               </> : <>
                 <p>Your PDFs and results stay in this tab. Page tools create new files without adding branding.</p>
-                <p>Leaving a tool clears its work. A PDF opened on the home page stays until removed or reloaded. Only the theme is saved.</p>
+                <p>Leaving a tool clears its work. A PDF opened on the home page stays until removed or reloaded. The browser remembers your theme and tool names. Offline storage contains app resources.</p>
                 <p>Free to use. No account, payment or file upload.</p>
               </>}
             </motion.section>}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { categories, findTools, tools, toolPath } from '../data/tools'
+import { Favourite, QuickTools } from '../pro/Workspace'
 import Icon from './Icon'
 
 export default function Catalogue({ query, setQuery, category, select }) {
@@ -12,8 +13,8 @@ export default function Catalogue({ query, setQuery, category, select }) {
 
   useEffect(() => {
     function shortcut(event) {
-      if (event.key !== '/' || event.altKey || event.metaKey || event.ctrlKey ||
-        event.target.matches('input, textarea, [contenteditable]')) return
+      if (document.querySelector('dialog[open]') || event.key !== '/' || event.altKey || event.metaKey || event.ctrlKey ||
+        event.target.matches('input, textarea, select, [contenteditable]')) return
       event.preventDefault()
       search.current?.focus()
     }
@@ -29,6 +30,7 @@ export default function Catalogue({ query, setQuery, category, select }) {
   return (
     <section aria-labelledby="tools" className="catalogue">
       <h2 id="tools" className="sr-only">PDF tools</h2>
+      <QuickTools/>
       <div className="toolbar flex justify-between gap-4">
         <div className="filters" role="group" aria-label="Tool categories">
           {['All tools', ...categories].map(name =>
@@ -73,11 +75,10 @@ export default function Catalogue({ query, setQuery, category, select }) {
               {items.map(tool => (
                 <li key={tool.name} className={toolPath(tool) ? 'live-card' : 'tool glass'}>
                   {toolPath(tool) ? (
-                    <Link className="tool glass" to={toolPath(tool)} aria-label={tool.name}>
+                    <><Link className="tool glass" to={toolPath(tool)} aria-label={tool.name}>
                       <div className={'tool-icon ' + tool.color}><Icon name={tool.icon} size={25}/></div>
                       <div className="grow"><h4>{tool.name}</h4><p>{tool.line}</p></div>
-                      <Icon name="arrow" size={18} className="go-icon"/>
-                    </Link>
+                    </Link><Favourite tool={tool}/></>
                   ) : <>
                   <div className={'tool-icon ' + tool.color}><Icon name={tool.icon} size={25}/></div>
                   <div className="grow">
