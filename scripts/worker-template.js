@@ -1,7 +1,9 @@
 // PACKS is generated at build time. Each site path and asset set has its own key.
 const scope=self.registration.scope
 const prefix='pixelforge-v8:'+scope+':'
-const address=file=>new URL(file,scope).href
+// Pages serves /contact for contact.html and redirects /index.html to /.
+// Store the public URL, so redirects cannot break the first offline install.
+const address=file=>new URL(file==='index.html'?'./':file.replace(/\.html$/,''),scope).href
 const keys=Object.keys(PACKS)
 const cacheKey=k=>prefix+k+':'+PACKS[k].revision
 const known=new Map()
@@ -12,7 +14,7 @@ function lookup(request) {
   const url=new URL(request.url)
   if (url.search) return null
   url.hash=''
-  const file=url.href===scope?address('index.html'):url.href
+  const file=url.href===address('preview')?scope:url.href
   return known.has(file)?{file,pack:known.get(file)}:null
 }
 
@@ -38,7 +40,7 @@ async function prepare(pack,report) {
     if(!await cache.match(url)){
       const response=await fetch(url,{cache:'reload',credentials:'omit',redirect:'error'})
       const type=response.headers.get('content-type')||''
-      if(!response.ok||response.status!==200||(name!=='index.html'&&type.includes('text/html'))) throw new Error('Unavailable asset')
+      if(!response.ok||response.status!==200||(!name.endsWith('.html')&&type.includes('text/html'))) throw new Error('Unavailable asset')
       await cache.put(url,response)
     }
     report?.(i+1,list.length)

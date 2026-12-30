@@ -5,8 +5,10 @@ import {createHash} from 'node:crypto'
 import {relative,join} from 'node:path'
 const base='dist'
 const files=readdirSync(base,{recursive:true,withFileTypes:true})
-  .filter(e=>e.isFile() && e.name!=='sw.js')
+  .filter(e=>e.isFile() && !['sw.js','_headers','robots.txt'].includes(e.name))
   .map(e=>relative(base,join(e.parentPath,e.name)).replaceAll('\\','/')).sort()
+// Fetch the entry page and current assets first, then warm the other routes.
+files.sort((a,b)=>Number(b==='index.html')-Number(a==='index.html'))
 const bytes=path=>readFileSync(join(base,path))
 const group=name=>name.startsWith('ocr/')?'ocr':/^(runtime|models)\//.test(name)?'translate':'app'
 const template=readFileSync('scripts/worker-template.js','utf8')

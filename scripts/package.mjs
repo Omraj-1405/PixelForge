@@ -1,5 +1,7 @@
 // Run after tests and the Vite build. Package only these project files and built assets.
 import { readFileSync, writeFileSync, lstatSync, readdirSync } from 'node:fs'
+import { parts } from '../src/translate/parts.js'
+import { pages } from '../src/site/pages.js'
 import { modelFiles, runtimeFiles } from './translation-files.mjs'
 import { ocrFiles } from './ocr-assets.mjs'
 import { zipSync, unzipSync } from 'fflate'
@@ -8,18 +10,23 @@ import { deepStrictEqual } from 'node:assert'
 const sources = [
   ".gitignore",
   "CHECKS.md",
+  "HOSTING.md",
   "LICENSES.md",
   "README.md",
   "index.html",
   "package-lock.json",
   "package.json",
   "public/THIRD-PARTY-NOTICES.txt",
+  "public/_headers",
   "public/app.webmanifest",
   "public/icon-192.png",
   "public/icon-512.png",
   "public/icon-maskable.png",
   "public/mark.svg",
+  "public/robots.txt",
   "public/sample.pdf",
+  "scripts/check-launch.mjs",
+  "scripts/launch.mjs",
   "scripts/ocr-assets.mjs",
   "scripts/offline.mjs",
   "scripts/onnx-license.txt",
@@ -90,6 +97,12 @@ const sources = [
   "src/security/security.css",
   "src/security/security.worker.js",
   "src/security/settings.js",
+  "src/site/Frame.jsx",
+  "src/site/SitePage.jsx",
+  "src/site/frame.css",
+  "src/site/pages.js",
+  "src/site/root.js",
+  "src/site/site.css",
   "src/special/Options.jsx",
   "src/special/Source.jsx",
   "src/special/Special.jsx",
@@ -105,6 +118,7 @@ const sources = [
   "src/translate/client.js",
   "src/translate/language.js",
   "src/translate/output.js",
+  "src/translate/parts.js",
   "src/translate/translation.css",
   "src/translate/translation.worker.js",
   "src/workers/organise.worker.js",
@@ -112,6 +126,7 @@ const sources = [
   "tests/convert.test.mjs",
   "tests/edit.test.mjs",
   "tests/home.test.mjs",
+  "tests/launch.test.mjs",
   "tests/organise.test.mjs",
   "tests/pro.test.mjs",
   "tests/security.test.mjs",
@@ -125,17 +140,24 @@ function include(file) {
   entries['pixelforge/' + file] = new Uint8Array(readFileSync(file))
 }
 for (const file of sources) include(file)
-for (const file of ['index.html', 'app.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'sample.pdf', 'mark.svg', 'THIRD-PARTY-NOTICES.txt']) include('dist/' + file)
+for (const {path} of pages) include('dist/'+(path==='/'?'index':path.slice(1))+'.html')
+for (const file of ['_headers','robots.txt', 'app.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'sample.pdf', 'mark.svg', 'THIRD-PARTY-NOTICES.txt']) include('dist/' + file)
 for (const name of readdirSync('dist/assets').sort()) {
   if (/^[a-zA-Z0-9_.-]+\.(m?js|css|woff2|svg|wasm)$/.test(name)) include('dist/assets/' + name)
 }
 for (const file of Object.keys(ocrFiles)) include('dist/ocr/' + file)
-for (const file of Object.keys(modelFiles)) include('dist/models/hi-en/' + file)
+for (const file of Object.keys(modelFiles).flatMap(parts)) include('dist/models/hi-en/' + file)
 for (const file of runtimeFiles) include('dist/runtime/' + file)
-const archive = zipSync(entries, { level: 4 })
-const unpacked = unzipSync(archive)
-deepStrictEqual(Object.keys(unpacked).sort(), Object.keys(entries).sort())
-for (const name of Object.keys(entries)) deepStrictEqual(unpacked[name], entries[name])
-const destination = 'PixelForge-Phase-8.zip'
-writeFileSync(destination, archive, { flag: 'wx' })
-console.log('Wrote ' + destination + ' with ' + Object.keys(entries).length + ' checked files.')
+// The deployment ZIP starts at index.html. It excludes all source and tooling.
+function save(destination,files) {
+  const archive = zipSync(files,{level:4})
+  const unpacked = unzipSync(archive)
+  deepStrictEqual(Object.keys(unpacked).sort(),Object.keys(files).sort())
+  for (const name of Object.keys(files)) deepStrictEqual(unpacked[name],files[name])
+  writeFileSync(destination,archive,{flag:'wx'})
+  console.log('Wrote '+destination+' with '+Object.keys(files).length+' checked files.')
+}
+save('PixelForge-Phase-9.zip',entries)
+const prefix='pixelforge/dist/'
+const site=Object.entries(entries).filter(([name])=>name.startsWith(prefix))
+save('PixelForge-Cloudflare.zip',Object.fromEntries(site.map(([name,bytes])=>[name.slice(prefix.length),bytes])))

@@ -1,3 +1,4 @@
+import {parts} from '../src/translate/parts.js'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
 import { modelFiles, runtimeFiles, revision } from './translation-files.mjs'
@@ -22,7 +23,9 @@ for (const [file,expected] of Object.entries(modelFiles)) {
   // An extracted release can also rebuild from its verified model without a download.
   let bytes
   if (existsSync(included)) bytes = readFileSync(included)
-  else {
+  else if (parts(file).every(name=>existsSync(new URL('../dist/models/hi-en/'+name,import.meta.url)))) {
+    bytes=Buffer.concat(parts(file).map(name=>readFileSync(new URL('../dist/models/hi-en/'+name,import.meta.url))))
+  } else {
     console.log('Downloading the public OPUS-MT resource '+file)
     const url = 'https://huggingface.co/Xenova/opus-mt-hi-en/resolve/'+revision+'/'+file
     const response = await fetch(url,{signal:AbortSignal.timeout(300000)})
