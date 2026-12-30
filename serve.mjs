@@ -1,5 +1,6 @@
 // A tiny local file server for the included build. No install or upload route.
 import http from 'node:http'
+import {pageFor} from './src/site/pages.js'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +10,7 @@ const port = Number(process.argv[2] || 4173)
 const host = '127.0.0.1'
 const address = 'http://' + host + ':' + port
 const mime = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
+  '.bin':'application/octet-stream', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.json': 'application/json', '.onnx': 'application/octet-stream',
@@ -20,8 +21,11 @@ const server = http.createServer(async (req, res) => {
   if (req.headers.host !== host + ':' + port) return res.writeHead(403).end()
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end()
   try {
-    const name = new URL(req.url, address).pathname.slice(1) || 'index.html'
-    if (!/^((?:assets|ocr|runtime|models\/hi-en(?:\/onnx)?)\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
+    const path = new URL(req.url, address).pathname
+    const route = pageFor(path)
+    const name = path==='/preview' || route?.path==='/' ? 'index.html'
+      : route ? route.path.slice(1)+'.html' : path.slice(1)
+    if (!/^((?:assets|ocr|runtime|organise|edit|security|convert|special|translate|models\/hi-en(?:\/onnx)?)\/)?[\w.-]+$/.test(name) || !mime[extname(name)]) {
       return res.writeHead(404).end()
     }
     const file = await readFile(join(base, name))
@@ -29,7 +33,7 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': mime[extname(name)],
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'Content-Security-Policy': [
         "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:", "worker-src 'self' blob:", "font-src 'self' data: blob:",

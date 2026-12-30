@@ -2,7 +2,7 @@
 
 The names below refer to the third-party projects and assets. They do not change the ownership of the PDFs you open. Keep the applicable licence notices with redistributed builds. Run `node tests/collect-notices.mjs` after installation to generate `public/THIRD-PARTY-NOTICES.txt`. Rebuild to include the notices in `dist/`.
 
-## Included through Phase 8
+## Included through Phase 9
 
 | Component | Version | Licence | Use |
 | --- | --- | --- | --- |
@@ -58,3 +58,7 @@ Microsoft's [licence](scripts/onnx-license.txt) and [third-party notices](script
 ## Offline and batch features in Phase 8
 
 Phase 8 adds no npm dependency, external service or model. Installation, offline caching and shortcuts use built-in browser features. Batch exports reuse the libraries listed above. The installation icons are local PNG versions of PixelForge’s existing vector mark.
+
+## Static hosting in Phase 9
+
+This release adds no npm dependency, model, paid service or third-party font. Routing uses the existing React Router package. Build checks use Node.js built-ins. The OPUS-MT weights are partitioned for transfer and checked against the same six pinned file digests. The model provenance and qualifications above still apply. Retain the bundled third-party notices when hosting or redistributing the app.

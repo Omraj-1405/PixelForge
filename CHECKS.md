@@ -1,47 +1,40 @@
-# Phase 8 checks
+# PixelForge Phase 9 test report
 
-**30 December 2026 · 114 passed, 0 failed, 0 skipped.** The production build succeeded on Windows with Node.js 26.15.1 and npm 11.21.3. A separate folder with a fresh npm installation and the previously verified model files passed all 114 tests and produced the same 50 site files byte for byte. Both runs rechecked the public model digests.
-
-The release contains 112 project files and 50 built site files. The service worker lists 34 core files (9.2 MB), six OCR files (16.2 MB) and nine translation files (138.2 MB). The worker itself is the remaining site file. The GitHub source excludes the generated site, model weights, installed packages and personal test files.
-
-Based on the private [Phase 7 snapshot](https://github.com/Omraj-1405/PixelForge/tree/4594ac50103b5bf139ffe1ea8874e941ab843171). The 97 Phase 7 source files were checked against the preceding release before changes. The previous [test report](https://github.com/Omraj-1405/PixelForge/blob/4594ac50103b5bf139ffe1ea8874e941ab843171/CHECKS.md) records the earlier results.
+**30 December 2026 · 120 tests passed, 0 failed, 0 skipped.** A clean Windows install rebuilt the model from the packaged parts, verified the pinned digests and reproduced all 107 site files byte for byte. The 112 starting project files matched the tested [Phase 8 release](https://github.com/Omraj-1405/PixelForge/tree/cc65f9d612bc39d3dca239307160c8e1d53c0450). See also the [Phase 8 report](https://github.com/Omraj-1405/PixelForge/blob/cc65f9d612bc39d3dca239307160c8e1d53c0450/CHECKS.md).
 
 ## Repeat the checks
 
-From the folder with package.json, use Node.js 24.13 or newer and run the following commands. The first source setup needs the packages and translation assets. The prebuilt release ZIP only needs the final command.
+From a source folder containing package.json, use Node.js 24.13 or newer. The verification machine used Windows, Node.js 26.15.1 and npm 11.21.3.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
-node serve.mjs 4192
+node serve.mjs 4209
 ```
 
-Open [Home](http://127.0.0.1:4192/). The focused command for the new tests is `node --test tests/pro.test.mjs`. Full verification collects licences, checks model data, tests all phases, builds with Vite and generates the static offline list. The release packaging command `npm run bundle` reruns verification, writes an archive and reads its entries back. It refuses to overwrite an existing ZIP.
+The prebuilt release ZIP needs only the last command. Open [Home](http://127.0.0.1:4209/). The commands `node --test tests/launch.test.mjs` and `node scripts/check-launch.mjs` repeat the six new tests and the production output checks respectively. The second command needs a completed build.
 
-## Automated coverage
+## Measurements and automated checks
 
-All 14 new Phase 8 tests passed in the focused run. They cover the 25 tool guides and batch guide, clean tool-name storage, history, unavailable storage, compatible handoffs, keyboard guards, batch selection, continued work after a file error, cancellation, retry numbering, same-name files, the manifest, optional packs, an offline reload and cache ownership. An initial cache test used an incorrectly formed fixture. It now exercises an actual stale version and confirms that another app's cache stays untouched.
-
-A separate logic check covered 26 catalogue routes and 554 source and destination combinations. A simulated 40-item queue retried 10 errors and kept the original numbering. This check exercised routing and queue logic, separate from real PDF tests.
-
-## Browser checks on the production build
-
-| Check | Observed result |
+| Check | Result |
 | --- | --- |
-| Offline readiness | Cached the workspace and both language packs on a separate loopback port. Stopped that server, confirmed a direct request failed, then reloaded the working app from its browser cache. Removed the optional test packs after use. |
-| OCR and translation | Opened the two-page Hindi example while offline. OCR reported 92% confidence on the sample. Translation produced “India is a beautiful country. New Delhi is the capital of India.” This single example does not measure general accuracy. |
-| Favourites and history | A star survived reload. Recent tools showed Compress then Rotate in most-recent-first order and could be cleared. B, F, R and Escape worked. |
-| Batch | Ran all seven operations. Tested previews, single-page ranges, a broken file between valid PDFs, cancelling OCR and retrying unfinished work. Successful items stayed available. |
-| Download bytes | Reopened the downloaded batch ZIP independently with fflate and pdf-lib. Only entries numbered 001 and 003 were present. Their two pages each had rotations of 90° and 180° respectively. The separately downloaded rotated example had 90° on both pages. |
-| Continue with another tool | Downloaded a rotated PDF and then opened that result in Compress. Merged two inputs and sent the four-page PDF to Compress. Passed both page JPGs to Images to PDF and created a two-page PDF. |
-| Narrow layout | At 390 × 844 CSS pixels in a desktop browser, tried the home page, merge, handoff and batch rotation. No horizontal page overflow appeared in these checks. |
+| Main JavaScript file | 687,178 bytes in Phase 8 and 359,431 in Phase 9, down 47.7% before compression. Node gzip produces 118,272 bytes for Phase 9. This is a size comparison, not a timing measurement. |
+| Initial and optional assets | The service worker prepares 9,234,261 bytes of core assets after startup. The OCR pack is 16,155,595 bytes and translation is 138,238,852 bytes. The optional packs stay separate. |
+| Page titles and descriptions | 30 unique public URLs including the 25 tools, Batch, Home and three information pages. Verified each generated HTML title, description, social title and social description. Referenced entry files resolve on this site. |
+| Cloudflare Pages | 107 website files. The largest is 21,596,019 bytes. The build checks the dashboard's 1,000-file and 25 MiB per-file limits. No production account or deployment was used. |
+| Model integrity | Both original 51 MB and 58 MB model weights are split into four parts each, up to 16 MiB. The release check reads them with the same loader as the browser and verifies SHA-256 for all six pinned model files. Short reads and unexpected paths are covered. |
+| Offline and privacy | Simulated the clean URL cache and tested old bookmarks. Checked the allowed names and fields of the message generator. The service worker still ignores user documents, unknown URLs, queries, cross-origin requests and form submissions. |
 
-## Limits
+## Browser exercises on the local production build
 
-- The narrow-window check is an emulation. Physical phones, native OS installation and a multi-browser matrix remain unverified.
-- The optional resources need sufficient browser storage. A cleared site, changed browser profile or different address can require a new cache. Use both language packs for offline scanned Hindi.
-- Large batches keep completed results in memory. Saving smaller groups reduces peak memory. The archive contains successful outputs only.
-- PDF edits can affect digital signatures. Keep the source. OCR and machine translation need human review. The existing Marian tokenizer may give inaccurate results. These tests cover examples and do not certify all documents or browsers.
-- No document data goes into the tool history. The service worker only caches matching build assets and ignores form submissions, unknown URLs, queries and other sites. A static example PDF ships with the site.
+- In the in-app browser, opened **all 30 public pages** directly at 360 × 800 CSS pixels. Every page had a heading, loaded images, a distinct tab title and no page-level horizontal overflow. No console error was recorded during this pass.
+- Checked Home and Contact at 390 pixels, then About, Privacy, Contact, the old Rotate bookmark, a two-page sample and the result at 320 pixels. Checked the Contact and About pages at 768 pixels in light mode, then restored System. These are responsive desktop viewport tests.
+- Selected a topic and tool, entered a sample question and checked the support preview. Copied a dummy draft, compared the clipboard with the preview and checked the reset action. Confirmed the external link targets the public developer profile. No message was sent.
+- In desktop Google Chrome, loaded About directly, chose Merge, used two local examples and observed a four-page PDF result. Opened Privacy from the header and checked the title. No console errors appeared in that test.
+- In the in-app browser, cached the workspace and both optional packs. Stopped the server and confirmed a fresh direct request failed with connection refused. Reloaded the Hindi translation route, opened the two-page scanned example and ran OCR and translation. The reviewed page reported 92% OCR confidence. The English result read “India is a beautiful country. New Delhi is the capital of India.” The result preview showed the machine translation label. Continued to Compress with the English PDF, which had two pages. Compression correctly kept the original when the output was no smaller. Removed both optional test packs afterwards.
 
-Vite reported externalised Node-only imports from qpdf-wasm. npm warned about the environment's proxy setting and a deprecated transitive boolean package. The Marian tokenizer warning remains. Neither build stopped on these warnings.
+## What remains unverified
+
+Both browser environments use Chromium. Physical phones, Safari, Firefox, native app installation, a live public deployment and search engine indexing have not been verified. Check the actual HTTPS site on your intended devices before a broad release. [Hosting and phone checklist](HOSTING.md).
+
+This test uses examples. It cannot guarantee OCR accuracy, translation quality, editing compatibility or available memory for every document. Review the final PDF and keep the original. npm warned about an environment proxy option and a deprecated transitive boolean package. Vite externalised the Node-only qpdf imports. Transformers.js warned about potential Marian tokenizer inaccuracies. These warnings did not prevent verification.

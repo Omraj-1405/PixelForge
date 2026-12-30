@@ -1,12 +1,14 @@
 # PixelForge
 
-**Phase 8 · Batch tools, offline access and connected PDF workflows**
+**Phase 9 · Free PDF tools with local processing**
+
+[Windows quick start](#run-the-prebuilt-release-zip-on-windows) · [Free hosting guide](HOSTING.md) · [Checks](CHECKS.md) · [Licences](LICENSES.md)
 
 PixelForge is a free, browser-based PDF workspace. PDF.js renders the pages, pdf-lib writes new documents, fflate bundles downloads, qpdf handles optimisation and protection, Tesseract recognises printed English and Hindi, and OPUS-MT translates Hindi into English. Processing runs on your device. The app can remember your theme, favourite tools and recent tool names. It can also save the app itself for offline use.
 
 ## Start from GitHub
 
-Select the `phase-8-pro` branch to try Phase 8. The default `main` branch has the earlier release until these changes are merged.
+Select the `phase-9-launch` branch to try Phase 9. The default `main` branch has the earlier release until these changes are merged.
 
 Clone this repository or use **Code → Download ZIP** and extract it. Open the folder containing `package.json` in a terminal. Use Node.js 24.13 or newer with npm.
 
@@ -19,10 +21,10 @@ Open the local address printed by Vite. To test and build a production copy, sto
 
 ```sh
 npm run verify
-node serve.mjs 4192
+node serve.mjs 4209
 ```
 
-Open [PixelForge locally](http://127.0.0.1:4192/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
+Open [PixelForge locally](http://127.0.0.1:4209/). The GitHub source archive excludes generated builds and installed dependencies. The separate release ZIP created by `npm run bundle` includes the built site.
 
 See [test results](CHECKS.md), [component licences](LICENSES.md) and the [nine-phase roadmap](#nine-phases).
 
@@ -39,10 +41,10 @@ Merge, split, rotate, extract, remove and reorder pages in your browser. Open th
 3. Run the server with the command below. The included build works without installing any npm packages.
 
 ```bat
-node serve.mjs 4192
+node serve.mjs 4209
 ```
 
-Open [PixelForge on this computer](http://127.0.0.1:4192/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4194` and visit [port 4194](http://127.0.0.1:4194/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
+Open [PixelForge on this computer](http://127.0.0.1:4209/). Leave Command Prompt open. Press Ctrl+C when finished. If the port is busy, use `node serve.mjs 4210` and visit [port 4210](http://127.0.0.1:4210/). The local server serves only this website. Double-clicking index.html cannot start the PDF workers.
 
 Choose **Try a sample**, then **Reorder**. Drag the dotted handle on page 2 over page 1. Click **Preview result**. You should see “Seabirds in flight” first. Download the PDF and open it to check.
 
@@ -58,7 +60,15 @@ npm run dev
 
 Open the local address Vite prints, usually [port 5173](http://127.0.0.1:5173/). Edit files under `src` and save to see updates. Press Ctrl+C to stop. In PowerShell, type `npm.cmd` if the npm script does not run.
 
-Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-8.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+Run `npm run verify` to collect dependency notices, test and rebuild. Use `npm run bundle` to also create `PixelForge-Phase-9.zip` and the public site package `PixelForge-Cloudflare.zip` in the project folder. The packaging script checks that every ZIP entry can be read back. Move any previous ZIP aside first. It refuses to overwrite an existing archive.
+
+## Try Phase 9
+
+- Open [About](http://127.0.0.1:4209/about), [Privacy](http://127.0.0.1:4209/privacy) or [Contact](http://127.0.0.1:4209/contact) from the footer. The shield in the top bar also links to the privacy guide.
+- Contact is a draft generator. Choose a topic and tool, type a short example and use **Copy message**. The public GitHub profile opens separately. You decide how to share the message. The page sends nothing and does not store your draft.
+- Open [Rotate PDF](http://127.0.0.1:4209/organise/rotate) and refresh. Check the browser tab title and the sample. Old bookmarks like `#/organise/rotate` still work. Each of the 30 public routes has a separate title, description and social sharing text in the production build.
+- The core interface loads first. Each tool's JavaScript loads on demand. The offline worker then caches the common files. The larger OCR and translation packs remain optional. The core cache itself still uses about 9 MB.
+- For free public hosting, follow [HOSTING.md](HOSTING.md). The deployment ZIP contains just the static website. The runnable ZIP contains the source and that website.
 
 ## Try Phase 8
 
@@ -105,7 +115,7 @@ Click outside text and number fields first. All new actions are also available b
 
 ## Try Hindi to English
 
-1. Open [Hindi to English](http://127.0.0.1:4192/#/translate/hi-en) or choose it under Convert. Select **Try a sample** to open a two-page Hindi scan made in the browser.
+1. Open [Hindi to English](http://127.0.0.1:4209/translate/hi-en) or choose it under Convert. Select **Try a sample** to open a two-page Hindi scan made in the browser.
 2. Leave Pages blank to translate all pages. Choose **Automatic** and **Translate 2 pages**. A progress message and Cancel control appear. A phone may take considerably longer than a laptop.
 3. Compare the Hindi and English. Choose **View original** to see the scan. Use the page list to switch pages. The two boxes stack on narrow screens.
 4. On page 2, type **मैं आज घर जा रहा हूँ।** into the Hindi box. Choose **Translate this page again**. The English should now say something like “I'm going home today.” You can also edit the English directly. If you change the source again, confirm or update the English before export.
@@ -152,7 +162,7 @@ Choose **Convert → Make Scanned PDF → Try a sample**. Adjust **Tilt** and **
 - Leave the Pages field blank for every page. Enter `1, 3-5` to export only those pages. Duplicate or out-of-range numbers stop processing. Choose **Back to options** to revise a result. **Cancel** stops an active job.
 - These three tools rebuild pages from visible pixels. Page links, editable fields, vector text, comment objects and digital signatures are lost. Visible marks may be printed into the image. OCR adds its own text layer. These tools are unsuitable for redaction. Use **Security → Redact PDF** to remove confidential areas.
 - Higher resolutions and grain can increase memory use, processing time and output size. Lower the dpi setting or try a smaller range if needed. The cropper renders just the requested area. Export processes one bitmap at a time, while keeping the output in memory.
-- Recognition runs in a local worker. Tesseract code and both language models ship in the runnable archive. The selected resources load from this site only when OCR starts. Document contents are never sent to a recognition service. No additional install is required to run the prebuilt copy. The current app still needs its local server.
+- Recognition runs in a local worker. Tesseract code and both language models ship in the runnable archive. The selected resources load from this site when OCR starts or you choose to cache the pack. Document contents are never sent to a recognition service. No additional install is required to run the prebuilt copy. The current app still needs its local server.
 - From source, Vite serves or bundles `ocr/` from the locked npm dependencies. Include this folder if copying the production site. Serve the trained data as raw binary files. If you see an engine loading error, check that the full build is present and reload the page.
 
 ## Try the five Security tools
@@ -248,6 +258,9 @@ The automated tests use temporary pages with individual letters, widths and rota
 
 | Where | What it does |
 | --- | --- |
+| `src/site/` | Page titles, clean URLs, about, privacy, support draft and footer |
+| `scripts/launch.mjs`, `scripts/check-launch.mjs` | Generate tool pages and check all launch files |
+| `src/translate/parts.js` | Load the split model assets in the worker |
 | `src/translate/Translate.jsx`, `Review.jsx` | Open a PDF, select pages, correct both columns and preview the result |
 | `src/translate/client.js`, `language.js` | Extract text, decide when to use OCR and divide long text into parts |
 | `src/translate/translation.worker.js`, `output.js` | Run OPUS-MT and create the English PDF in a browser worker |
@@ -309,5 +322,5 @@ This repository contains the PDF workspace. The separate PixelForge Studio proje
 | 5 · Included | Add a password, unlock with the correct password, true redaction, edit or clear metadata and remove supported separate watermark objects from your own files |
 | 6 · Included | Batch shipping-label cropping, searchable OCR and scanned-look copies with tilt, grain and greyscale |
 | 7 · Included | Local text extraction and OCR, OPUS-MT translation, side-by-side corrections and PDF/TXT exports labelled “Machine translation” |
-| 8 · Current | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
-| 9 · Launch | Physical phone and multi-browser checks, speed, privacy/about/contact pages, page titles and free hosting instructions for Cloudflare Pages or Netlify |
+| 8 · Included | Continue with another tool, offline installation, batches, shortcuts, favourite and recent tool names, instructions and FAQs |
+| 9 · Current | Responsive and browser checks, faster initial script, About, Privacy, Contact, static search titles and Cloudflare Pages guide |
