@@ -44,7 +44,13 @@ export default function Header({ theme, setTheme, saved }) {
         <Link to="/" onClick={() => window.scrollTo(0, 0)} className="brand inline-flex items-center gap-2" aria-label="PixelForge home">
           <img src={asset('mark.svg')} alt="" width="33" height="33"/>PixelForge
         </Link>
+        <nav className="x-links" aria-label="Tools">
+          <Link to="/alltools?category=Image+Tools">Image Tools</Link><Link to="/alltools?category=PDF+Tools">PDF Tools</Link>
+          <Link to="/workflow">Workflow</Link><Link to="/tools/passport">Passport Photo</Link><Link to="/tools/info">Validate</Link>
+          <Link to="/blogs">Blog</Link><Link to="/about">About</Link>
+        </nav>
         <div className="relative flex items-center" ref={bar}>
+          <Link to="/cyber-cafe" className="x-cafe"><Icon name="cafe" size={16}/><span>Cyber </span>Café<i/></Link>
           <OfflineButton/>
           <button className="privacy" ref={privacy} onClick={() => toggle('privacy')}
             aria-expanded={open === 'privacy'} aria-label="Privacy details">
@@ -56,7 +62,7 @@ export default function Header({ theme, setTheme, saved }) {
             <Icon name={theme.mode.toLowerCase()} size={18}/>{theme.mode}
             <Icon name="down" size={16}/>
           </button>
-          <AnimatePresence>
+          <Link className="primary x-menu" to="/alltools">All Tools</Link><AnimatePresence>
             {open && <motion.section key={open} aria-label={open === 'theme' ? 'Theme options' : 'Privacy'}
               className={'popover ' + open + '-panel'}
               initial={{ opacity: 0, y: reduced ? 0 : -6 }} animate={{ opacity: 1, y: 0 }}
@@ -90,8 +96,8 @@ export default function Header({ theme, setTheme, saved }) {
                 <button className="plain reset" onClick={() => setTheme({ ...defaults })}>Reset to system</button>
                 {!saved && <p>Theme changes will last for this tab only. Storage is unavailable.</p>}
               </> : <>
-                <p>Your PDFs and results stay in this tab. Page tools create new files without adding branding.</p>
-                <p>Leaving a tool clears its work. A PDF opened on the home page stays until removed or reloaded. The browser remembers your theme and tool names. Offline storage contains app resources.</p>
+                <p>Your files and results stay in this tab. Page tools create new files without adding branding.</p>
+                <p>Leaving a tool clears its work. A PDF opened on the home page stays until removed or reloaded. The browser remembers your theme and tool names. Saved workflows are downloaded as files. Offline storage contains app resources.</p>
                 <Link to="/privacy" className="plain pf-privacy-link" onClick={()=>show(null)}>Read the privacy guide <Icon name="arrow" size={17}/></Link>
               </>}
             </motion.section>}

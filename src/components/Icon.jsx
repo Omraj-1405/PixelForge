@@ -2,6 +2,16 @@ import React from 'react'
 
 // Small line icons share one stroke style. Buttons supply the accessible name.
 const lines = {
+  cafe:'M2 3h20v14H2zM12 17v4m-5 0h10M7 8l3 2-3 2m5 0h4',
+  expand:'M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5',
+  cutout:'M3 4h18v16H3ZM8 19c0-5 8-5 8 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM3 8h3M3 12h3m12 0h3m-3-4h3',
+  doc:'M5 2h10l4 4v16H5zM14 2v5h5M7 11l2.5 6 2.5-5 2.5 5 2.5-6',
+  person:'M3 3h18v18H3zM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20c0-8 12-8 12 0',
+  qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 3v1m7-7v-1m0 8h-2',
+  flow:'M3 3h6v6H3zM15 15h6v6h-6zM6 9v6q0 3 3 3h6M9 6h6q3 0 3 3v3',
+  shape:'M3 3h12v12H3ZM21 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
+  link:'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3',
+  cover:'M3 6h18v12H3ZM6 15l6-6m0 6 6-6',
   duplicate:'M9 9h12v12H9zM15 6V3H3v12h3',
   external:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
   contact:'M20 16a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8q0 1-1 2M7 9h10M7 13h6',
@@ -69,5 +79,5 @@ const lines = {
 export default function Icon({ name, size = 20, className }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
     stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-    className={className} aria-hidden="true"><path d={lines[name]} /></svg>
+    className={className} aria-hidden="true"><path d={lines[name] || lines[({clean:"erase",squeeze:"compress",resize:"expand",increase:"up",format:"exchange",trim:"crop",turn:"rotate",background:"cutout",word:"doc",docx:"file",sheet:"grid",txt:"text",passport:"person",info:"metadata",meesho:"crop",flipkart:"crop",amazon:"crop",workflow:"flow"})[name]] || lines.file} /></svg>
 }
